@@ -7,6 +7,7 @@
     window.FAMILIE_SETUP_MISSING = true;
     return;
   }
+  const RECOVERY = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
   window.__sb = sb;
   window.FAMILIE_OWN = true;
@@ -25,6 +26,7 @@
         <label for="lg-pw">Passwort</label><input id="lg-pw" type="password" autocomplete="current-password" required>
         <p id="lg-err" class="note" style="color:#e2453c"></p>
         <div class="acts"><button class="btn co" id="lg-in">Anmelden</button><button type="button" class="btn" id="lg-new">Zugang einrichten</button></div>
+        <p style="margin:10px 0 0"><a href="#" id="lg-forgot" style="font-size:14px">Passwort vergessen?</a></p>
         <p class="mut" style="font-size:13px;margin:10px 0 0">Erstes Mal? E-Mail und ein selbst ausgedachtes Passwort (mind. 8 Zeichen) eintragen und „Zugang einrichten“ tippen.</p></form>`;
       document.getElementById('app').replaceChildren(el);
       el.querySelector('form').addEventListener('submit', async (e) => {
@@ -48,9 +50,47 @@
         err.style.color = '#1a9e5c'; err.textContent = 'Zugang angelegt ✅ Bestätige den Link in deiner E-Mail (oder gib kurz Bescheid) und melde dich dann an.';
       });
     }
+    if (!el.dataset.fg) {
+      el.dataset.fg = 1;
+      el.querySelector('#lg-forgot').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const err = el.querySelector('#lg-err'), mail = el.querySelector('#lg-mail').value.trim();
+        if (!mail) { err.style.color = '#e2453c'; err.textContent = 'Bitte zuerst oben deine E-Mail-Adresse eintragen.'; return; }
+        const { error } = await sb.auth.resetPasswordForEmail(mail, { redirectTo: location.origin + location.pathname });
+        if (error) { err.style.color = '#e2453c'; err.textContent = 'Das hat nicht geklappt: ' + error.message; return; }
+        err.style.color = '#1a9e5c'; err.textContent = '📧 Wir haben dir eine E-Mail geschickt. Öffne den Link darin auf diesem Gerät, dann kannst du ein neues Passwort festlegen.';
+      });
+    }
     if (msg) el.querySelector('#lg-err').textContent = msg;
   }
-  sb.auth.getSession().then(({ data }) => { if (data.session) start(); else showLogin(); });
+  function showNewPassword() {
+    const el = document.createElement('div');
+    el.id = 'login';
+    el.innerHTML = `<form class="card" style="max-width:420px;margin:40px auto;padding:22px">
+      <h2 style="margin:0 0 6px">Neues Passwort</h2><p class="mut" style="margin:0 0 10px">Denk dir ein neues Passwort aus (mindestens 8 Zeichen).</p>
+      <label for="np1">Neues Passwort</label><input id="np1" type="password" autocomplete="new-password" required minlength="8">
+      <label for="np2">Nochmal eingeben</label><input id="np2" type="password" autocomplete="new-password" required minlength="8">
+      <p id="np-err" class="note" style="color:#e2453c"></p>
+      <div class="acts"><button class="btn co">Passwort speichern</button></div></form>`;
+    document.getElementById('app').replaceChildren(el);
+    el.querySelector('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const a = el.querySelector('#np1').value, b2 = el.querySelector('#np2').value, err = el.querySelector('#np-err');
+      if (a.length < 8) { err.textContent = 'Mindestens 8 Zeichen, bitte.'; return; }
+      if (a !== b2) { err.textContent = 'Die beiden Passwörter sind nicht gleich.'; return; }
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) { err.textContent = 'Speichern fehlgeschlagen: ' + error.message; return; }
+      history.replaceState(null, '', location.pathname);
+      el.remove(); document.getElementById('app').innerHTML = '<div class="card empty" style="margin-top:30px">Passwort gespeichert ✅ Daten werden geladen …</div>';
+      start();
+    });
+  }
+  let recShown = false;
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY' && !recShown) { recShown = true; showNewPassword(); } });
+  sb.auth.getSession().then(({ data }) => {
+    if (RECOVERY) { if (data.session && !recShown) { recShown = true; showNewPassword(); } else if (!data.session) setTimeout(() => { if (!recShown && !started) showLogin('Der Link ist abgelaufen. Bitte nochmal „Passwort vergessen?“ tippen.'); }, 2500); return; }
+    if (data.session) start(); else showLogin();
+  });
   let started = false;
   function start() { if (started) return; started = true; subscribeRealtime(); loggedIn(); }
   window.familieLogout = async () => { try { await sb.auth.signOut(); } catch (e) {} location.reload(); };
