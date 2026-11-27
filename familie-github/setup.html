@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familien-App einrichten</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Einrichtungs-Helfer: läuft nur in deinem Browser, schickt nichts irgendwohin. */
+:root{--co:#ff5a3c;--bl:#3448c5;--bg:#f5f1eb;--ink:#1d1b24;--mut:#6f6b78;--line:#e6dfd4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+header{background:linear-gradient(135deg,#ff5a3c,#ff9238);color:#fff;padding:28px max(5vw,16px) 40px}
+header h1{font:600 clamp(28px,5vw,40px)/1.1 Fredoka,sans-serif;margin:0}header p{margin:6px 0 0;font-weight:700;opacity:.95;max-width:62ch}
+main{max-width:820px;margin:-20px auto 40px;padding:0 max(4vw,12px)}
+.step{background:#fff;border-radius:22px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(60,40,20,.05),0 10px 28px rgba(60,40,20,.08)}
+.step h2{font:600 21px Fredoka,sans-serif;margin:0 0 8px;display:flex;gap:10px;align-items:center}.step h2 i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
+.btn{border:0;border-radius:99px;min-height:44px;padding:8px 18px;font:inherit;font-weight:800;background:var(--bl);color:#fff;cursor:pointer}.btn.co{background:var(--co)}.btn.sec{background:#eaedfc;color:var(--bl)}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fbfaf7}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.note{font-size:14px;color:var(--mut)}code{background:#f1ece3;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:14px}td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:top}td:first-child{font-weight:800;white-space:nowrap;padding-right:12px}td code{font-size:12.5px}
+.ok{color:#1a8a4a;font-weight:800}.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>Familien-App einrichten</h1><p>Dieser Helfer erzeugt deine Schlüssel und die fertigen Texte zum Einfügen. Alles passiert nur hier in deinem Browser – nichts wird verschickt.</p></header>
+<main>
+<section class="step"><h2><i>1</i>Deine Supabase-Daten</h2>
+<p class="note">In Supabase: Projekt öffnen → <b>Project Settings → API</b> (bzw. „Data API“ / „API Keys“).</p>
+<label for="url">Project URL</label><input id="url" placeholder="https://abcdefgh.supabase.co">
+<label for="anon">anon public key (beginnt meist mit eyJ… oder sb_publishable_…)</label><input id="anon" placeholder="eyJhbGciOi…">
+<label for="mail">Deine E-Mail (für die Push-Absender-Kennung)</label><input id="mail" type="email" placeholder="du@beispiel.de">
+<label for="bot">Telegram-Bot-Benutzername (optional, ohne @)</label><input id="bot" placeholder="forquignon_familie_bot">
+<label for="tok">Telegram-Bot-Token (optional – bleibt hier im Browser)</label><input id="tok" placeholder="123456:ABC-DEF…">
+<div class="row"><button class="btn co" id="go">Alles erzeugen</button></div>
+<p class="note">Wichtig: Diese Seite einmal ausfüllen und die Ergebnisse direkt verwenden. Wenn du „Alles erzeugen“ noch mal drückst, entstehen neue Schlüssel – dann alle Schritte neu einfügen.</p>
+</section>
+<div id="out" class="hidden">
+<section class="step"><h2><i>2</i>Datenbank anlegen</h2><p>Supabase → <b>SQL Editor</b> → <b>New query</b> → alles hier einfügen → <b>Run</b>.</p><textarea id="sql" readonly></textarea><div class="row"><button class="btn sec" data-copy="sql">Kopieren</button></div></section>
+<section class="step"><h2><i>3</i>Server-Funktion anlegen</h2><p>Supabase → <b>Edge Functions</b> → <b>Deploy a new function</b> → <b>Via Editor</b>. Name: <code>notify</code>. Den vorhandenen Beispiel-Code komplett löschen und diesen einfügen → <b>Deploy</b>.</p><textarea id="fn" readonly></textarea><div class="row"><button class="btn sec" data-copy="fn">Kopieren</button></div>
+<p>Danach in der Funktion <code>notify</code> → <b>Details / Settings</b> → <b>„Verify JWT“ / „Enforce JWT verification“ ausschalten</b> → speichern. (Die Funktion schützt sich selbst mit den Geheimschlüsseln unten.)</p></section>
+<section class="step"><h2><i>4</i>Geheimschlüssel eintragen</h2><p>Supabase → <b>Edge Functions → Secrets</b> → jeweils Name und Wert eintragen → <b>Save</b>.</p><table id="sec"></table><div class="row"><button class="btn sec" id="copysec">Alle als Text kopieren</button></div></section>
+<section class="step"><h2><i>5</i>Datei <code>config.js</code> ersetzen</h2><p>In deinem GitHub-Projekt die Datei <code>config.js</code> öffnen → Stift (bearbeiten) → Inhalt komplett durch diesen ersetzen → <b>Commit changes</b>.</p><textarea id="cfg" readonly style="min-height:150px"></textarea><div class="row"><button class="btn sec" data-copy="cfg">Kopieren</button></div></section>
+<section class="step" id="tgstep"><h2><i>6</i>Telegram-Bot verbinden</h2><p>Diesen Link einmal öffnen. Telegram antwortet mit <code>"ok":true</code> – dann ist der Bot mit der App verbunden.</p><div class="row"><a class="btn co" id="tglink" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Telegram-Bot verbinden</a></div><p class="note">Danach: Bot zu eurer Familiengruppe hinzufügen und dort <code>/familie</code> schreiben. Jede Person verbindet ihr Profil in der App unter „Mein Profil → Telegram verbinden“.</p></section>
+<section class="step"><h2><i>7</i>Familien-Login anlegen</h2><p>Supabase → <b>Authentication → Users → Add user → Create new user</b>: E-Mail und Passwort für die Familie eintragen, „Auto Confirm User“ anhaken.</p><p>Dann <b>Authentication → Sign In / Providers</b> → <b>„Allow new users to sign up“ ausschalten</b>, damit sich niemand Fremdes registrieren kann.</p><p class="ok">Fertig! Jetzt die App öffnen, anmelden, zum Home-Bildschirm hinzufügen und unter „Mein Profil“ die Benachrichtigungen einschalten.</p></section>
+</div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let secretsText='';
+async function vapid(){const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);const pub=await crypto.subtle.exportKey('raw',k.publicKey);const jwk=await crypto.subtle.exportKey('jwk',k.privateKey);return{pub:b64u(pub),priv:jwk.d}}
+$('#go').onclick=async()=>{
+ const url=$('#url').value.trim().replace(/\/+$/,''),anon=$('#anon').value.trim(),mail=$('#mail').value.trim(),bot=$('#bot').value.trim().replace(/^@/,''),tok=$('#tok').value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){alert('Bitte die Project URL im Format https://xxxx.supabase.co eintragen.');return}
+ if(anon.length<20){alert('Bitte den anon public key eintragen.');return}
+ const cron=rnd(24),tgs=rnd(24).replace(/[^A-Za-z0-9_-]/g,''),ics=rnd(18),v=await vapid();
+ let sql='',fn='';
+ try{sql=await (await fetch('supabase/schema.sql',{cache:'no-store'})).text();fn=await (await fetch('supabase/functions/notify/index.ts',{cache:'no-store'})).text()}catch(e){alert('Die Dateien im Ordner „supabase“ wurden nicht gefunden. Bitte den ganzen Ordner mit hochladen.');return}
+ $('#sql').value=sql.replaceAll('{{PROJECT_URL}}',url).replaceAll('{{CRON_SECRET}}',cron).replaceAll('{{ICS_KEY}}',ics);
+ $('#fn').value=fn;
+ const S=[['CRON_SECRET',cron],['ICS_KEY',ics],['VAPID_PUBLIC',v.pub],['VAPID_PRIVATE',v.priv],['VAPID_SUBJECT','mailto:'+(mail||'familie@example.com')]];
+ if(tok)S.push(['TELEGRAM_BOT_TOKEN',tok],['TG_WEBHOOK_SECRET',tgs]);
+ $('#sec').innerHTML=S.map(([k,x])=>`<tr><td>${esc(k)}</td><td><code>${esc(x)}</code></td></tr>`).join('');
+ secretsText=S.map(([k,x])=>k+'='+x).join('\n');
+ $('#cfg').value=`/* Familien-App · Einstellungen (erzeugt mit setup.html) */\nwindow.FAMILIE_CONFIG = {\n  supabaseUrl: ${JSON.stringify(url)},\n  supabaseAnonKey: ${JSON.stringify(anon)},\n  vapidPublicKey: ${JSON.stringify(v.pub)},\n  telegramBot: ${JSON.stringify(bot)}\n};\n`;
+ $('#tgstep').classList.toggle('hidden',!tok);
+ if(tok)$('#tglink').href=`https://api.telegram.org/bot${encodeURIComponent(tok).replace(/%3A/g,':')}/setWebhook?url=${encodeURIComponent(url+'/functions/v1/notify?route=tg')}&secret_token=${encodeURIComponent(tgs)}&allowed_updates=${encodeURIComponent('["message"]')}`;
+ $('#out').classList.remove('hidden');$('#out').scrollIntoView({behavior:'smooth'});
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(b){try{await navigator.clipboard.writeText($('#'+b.dataset.copy).value);b.textContent='Kopiert ✓'}catch(_){$('#'+b.dataset.copy).select()}}});
+$('#copysec').onclick=async()=>{try{await navigator.clipboard.writeText(secretsText);$('#copysec').textContent='Kopiert ✓'}catch(_){alert(secretsText)}};
+}
+</script>
+</body>
+</html>

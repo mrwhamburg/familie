@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Familie">
+<meta name="theme-color" content="#ff5a3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Familien-App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, aufgeräumt, wie eine richtige Familien-App aus dem App Store
+   IDEA: die Kühlschranktür – glänzende Punkte-Magnete, Karten wie Zettel, ein Kalenderblatt
+   PICTURE: der Kopfbereich mit Magneten und die Tageskarte mit dem großen Punkte-Magneten
+   COLOUR and TYPE: Tomate→Orange führt, Kobalt stützt, Sonnengold für Punkte; Fredoka + Nunito
+   LAYOUT: runder Kopfbereich, eine Spalte bis 760px, schwebende Pillen-Navigation */
+:root{color-scheme:light dark;--bg:light-dark(#f5f1eb,#111017);--card:light-dark(#fff,#1d1c25);--ink:light-dark(#1d1b24,#f4f2ee);--mut:light-dark(#77737f,#a19eab);--line:light-dark(#ece6dc,#2c2a36);--co:#ff5a3c;--co2:#ff9238;--coD:light-dark(#e3432a,#ff7d63);--bl:light-dark(#3448c5,#8b98ff);--bl2:light-dark(#4f7cff,#5d6cf0);--blS:light-dark(#eaedfc,#252949);--su:#ffc83d;--suS:light-dark(#fff3cf,#3a3120);--sh:light-dark(0 1px 2px rgba(60,40,20,.05),0 10px 28px rgba(60,40,20,.08),0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35))}
+:root{--sh:0 1px 2px rgba(60,40,20,.05),0 10px 28px rgba(60,40,20,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.35)}}
+:root[data-theme=dark]{--sh:0 1px 2px rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+h1,h2,h3,.big,.mag,.lb b{font-family:Fredoka,Nunito,system-ui,sans-serif}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--co) 0%,var(--co2) 100%);color:#fff;padding:22px max(5vw,16px) 64px;border-radius:0 0 34px 34px}
+header .deco{position:absolute;right:-50px;top:46px;width:300px;height:220px;opacity:.95;pointer-events:none}
+.hd{position:relative;max-width:760px;margin:auto;display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+header h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:4px 0 0;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
+header p{margin:6px 0 0;opacity:.92;font-weight:700}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:5px 14px 5px 5px;min-height:46px;font-weight:800;flex:none}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 0 0 2px rgba(255,255,255,.9)}
+main{position:relative;max-width:760px;margin:-44px auto 0;padding:0 max(4vw,12px)}
+section{margin-bottom:26px}
+main>section:first-child>h2:first-child{margin-top:62px}
+h2{font-size:22px;margin:26px 4px 12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h3{font-size:17px;margin:0;font-weight:600;line-height:1.25}
+.card{background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh)}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.mut{color:var(--mut);font-size:14px}
+.mag{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6c9 0 12%,#ffd955 34%,#f2ac10 100%);color:#5a3b00;display:grid;place-items:center;align-content:center;font-weight:600;font-size:19px;line-height:1;flex:none;box-shadow:inset 0 -5px 0 rgba(150,90,0,.25),0 6px 12px rgba(200,130,0,.28)}
+.mag small{font-size:10px;font-weight:700;font-family:Nunito,sans-serif;margin-top:2px}
+.task{position:relative;padding-left:20px;overflow:hidden}
+.task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--mc,var(--bl))}
+.task.done{opacity:.6}.task.done h3{text-decoration:line-through;text-decoration-thickness:2px}
+.task.done .mag{filter:grayscale(.7)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:99px;min-height:44px;padding:8px 18px;font-weight:800;background:linear-gradient(135deg,var(--bl),var(--bl2));color:#fff;box-shadow:0 6px 14px rgba(52,72,197,.28);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.btn.sec{background:var(--blS);color:var(--bl);box-shadow:none}
+.btn.co{background:linear-gradient(135deg,var(--co),var(--co2));box-shadow:0 6px 14px color-mix(in srgb,var(--co) 35%,transparent)}
+.btn.ghost{background:transparent;color:var(--mut);border:1.5px solid var(--line);box-shadow:none}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
+.btn.ghost:disabled{opacity:.5}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--blS);color:var(--bl);white-space:nowrap;font-family:Nunito,sans-serif}
+.tag.y{background:var(--suS);color:light-dark(#8a6100,#ffd36b)}.tag.r{background:light-dark(#ffe6e0,#3d2220);color:var(--coD)}
+.big{font-size:clamp(36px,9vw,52px);font-weight:600;line-height:1.05}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#2f3fb8,#4f7cff);color:#fff;border-radius:28px;padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:12px;box-shadow:0 14px 30px rgba(52,72,197,.3)}
+.hero::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero .mut{color:rgba(255,255,255,.8)}
+.hero h3{font-size:24px}
+.hero.plain{background:var(--card);color:var(--ink);box-shadow:var(--sh)}.hero.plain .mut{color:var(--mut)}.hero.plain::after{display:none}.hero.plain{background:linear-gradient(135deg,var(--card) 60%,color-mix(in srgb,var(--co) 12%,var(--card)))}
+.bar{height:12px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffd955,#ffb020)}
+.seg{display:flex;width:fit-content;max-width:100%;overflow-x:auto;gap:4px;flex-wrap:nowrap;margin:0 0 12px;background:var(--card);padding:4px;border-radius:99px;box-shadow:var(--sh)}
+.seg button{flex:none;border:0;background:none;border-radius:99px;min-height:40px;padding:4px 16px;font-weight:800;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lb{display:grid;grid-template-columns:30px auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lb:last-child{border:0}
+.lb b{font-size:20px;text-align:center;font-weight:600;color:var(--mut)}
+.lb.p1 b{color:#e0a000}.lb.p2 b{color:#9aa0ad}.lb.p3 b{color:#c07a45}
+.lb.p1{background:linear-gradient(90deg,var(--suS),transparent);border-radius:14px;padding-left:6px;margin-left:-6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{text-align:center;font-size:12px;font-weight:800;color:var(--mut);padding-bottom:4px}
+.cal button{aspect-ratio:1;border:0;background:var(--bg);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;padding:0;min-height:40px}
+.cal button.out{opacity:.3}.cal button.tod{box-shadow:inset 0 0 0 2px var(--co);color:var(--coD)}
+.cal button[aria-pressed=true]{background:linear-gradient(135deg,var(--co),var(--co2));color:#fff;box-shadow:0 6px 12px color-mix(in srgb,var(--co) 35%,transparent)}
+.cal button[aria-pressed=true] .dots i{box-shadow:0 0 0 1.5px #fff}
+.dots{display:flex;gap:3px;height:6px}.dots i{width:6px;height:6px;border-radius:50%}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ev .t{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;text-align:right;white-space:nowrap}
+.ev .t .mut{font-family:Nunito,sans-serif;font-size:12px;font-weight:800}
+.k-termin{background:var(--bl)}.k-geburtstag{background:var(--co)}.k-klassenarbeit{background:var(--su)}
+.stripe{width:6px;align-self:stretch;border-radius:6px;flex:none}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));background:light-dark(rgba(255,255,255,.82),rgba(29,28,37,.85));backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid var(--line);border-radius:26px;padding:6px;display:flex;justify-content:center;gap:2px;z-index:5;box-shadow:0 12px 34px rgba(30,20,10,.18)}
+nav:empty{display:none}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:var(--mut);min-height:54px;border-radius:20px;justify-content:center;transition:background .2s,color .2s}
+nav button[aria-current=page]{color:var(--coD);background:color-mix(in srgb,var(--co) 15%,var(--card))}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#dlg{position:fixed;inset:0;background:rgba(15,12,25,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#dlg.on{display:flex}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:12px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+.sheet::before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+@media(min-width:600px){#dlg{align-items:center}.sheet{border-radius:28px}.sheet::before{display:none}.sheet{padding-top:22px}}
+.sheet h2{margin:0 0 14px}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);min-height:46px}
+input:focus,select:focus{border-color:var(--bl);outline:0;box-shadow:0 0 0 4px var(--blS)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;vertical-align:middle;margin:0 8px 0 0;accent-color:var(--co);box-shadow:none}
+.ck{display:flex;align-items:center;font-weight:700;margin:12px 0}
+.wds{display:flex;gap:6px;flex-wrap:wrap}.wds label{margin:0;display:flex;align-items:center;font-weight:800;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:7px 10px}
+.wds label:has(input:checked){border-color:var(--co);background:color-mix(in srgb,var(--co) 15%,var(--card))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.acts .btn{flex:1}
+.pin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.pin button{min-height:62px;font-size:24px;font-weight:600;font-family:Fredoka,sans-serif;border-radius:20px;border:0;background:var(--card);box-shadow:var(--sh)}
+.pin button:active{transform:scale(.95)}
+.pins{font-size:30px;letter-spacing:14px;text-align:center;min-height:44px;color:var(--co)}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.who button{background:var(--card);border:0;border-radius:24px;padding:20px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:17px;box-shadow:var(--sh);transition:transform .15s}
+.who button:active{transform:scale(.96)}
+.who .av{width:64px;height:64px;font-size:26px}
+.empty{text-align:center;color:var(--mut);padding:22px 12px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-weight:800;display:none;z-index:10;max-width:90vw;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.av{overflow:hidden}.av img,.av svg{width:100%;height:100%;display:block;object-fit:cover}
+.pv{display:grid;place-items:center;margin:2px 0 6px}.pv .av{width:112px;height:112px;font-size:46px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sw button{border:0;border-radius:16px;min-height:58px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:flex-end;padding:6px 9px;box-shadow:var(--sh)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px}.avg button{border:0;background:linear-gradient(135deg,var(--pa),var(--pb));color:#fff;border-radius:50%;aspect-ratio:1;padding:0;overflow:hidden;box-shadow:var(--sh);display:grid;place-items:center;font-weight:900;font-size:24px;font-family:Fredoka,sans-serif}
+.avg button[hidden]{display:none}.avg button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}.avg svg,.avg img{width:100%;height:100%;display:block;object-fit:cover}
+.up{display:flex;width:100%;margin-top:12px}.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;clip-path:inset(50%)}
+.bears{background:var(--card);border-radius:16px;padding:4px 12px;box-shadow:var(--sh)}.br{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.br:last-child{border:0}.br .ck{margin:6px 0;gap:8px}.br .ck input{margin:0}.br .av{width:30px;height:30px;font-size:14px}.br input[type=number]{text-align:right;padding:8px 10px}.br input:disabled{opacity:.4}
+.helpb{padding:0;width:42px;min-height:42px;justify-content:center;font-size:20px;font-family:Fredoka,sans-serif}
+.hlp details{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:10px;padding:0 16px}
+.hlp summary{min-height:56px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;cursor:pointer;list-style:none}
+.hlp summary::-webkit-details-marker{display:none}
+.hlp summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mut)}.hlp details[open] summary::after{content:"–"}
+.hlp summary i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--co),var(--co2));color:#fff;display:grid;place-items:center;font-style:normal;font-family:Fredoka,sans-serif;flex:none}
+.hlp ol,.hlp ul{margin:0 0 14px;padding-left:22px}.hlp li{margin:6px 0}.hlp p{margin:0 0 12px}
+.hlp table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}.hlp td,.hlp th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+
+/* Hintergründe */
+#bgl{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg-punkte{background:radial-gradient(light-dark(rgba(120,90,50,.08),rgba(255,255,255,.05)) 1px,transparent 1.2px) 0 0/22px 22px,var(--bg)}
+.bg-schlicht{background:var(--bg)}
+.bg-aurora{background:radial-gradient(55% 40% at 12% 18%,color-mix(in srgb,var(--co) 62%,transparent),transparent 70%),radial-gradient(50% 42% at 88% 38%,color-mix(in srgb,var(--co2) 58%,transparent),transparent 70%),radial-gradient(60% 45% at 40% 92%,color-mix(in srgb,var(--bl) 38%,transparent),transparent 70%),var(--bg);background-size:140% 140%}
+.bg-verlauf{background:linear-gradient(165deg,var(--co) 0%,var(--co2) 45%,color-mix(in srgb,var(--co) 60%,#160c2c) 100%)}
+.bg-weltall{background:radial-gradient(1.3px 1.3px at 18px 24px,#fff 50%,transparent 60%) 0 0/97px 89px,radial-gradient(1px 1px at 60px 70px,rgba(255,255,255,.8) 50%,transparent 60%) 0 0/131px 113px,radial-gradient(1.6px 1.6px at 40px 10px,#fff 50%,transparent 60%) 0 0/211px 197px,radial-gradient(60% 40% at 80% 20%,color-mix(in srgb,var(--co) 45%,transparent),transparent 70%),radial-gradient(50% 40% at 10% 80%,color-mix(in srgb,var(--co2) 35%,transparent),transparent 70%),#0a0c1d}
+.bg-konfetti{background:radial-gradient(circle at 22px 30px,var(--co) 5px,transparent 6px) 0 0/120px 120px,radial-gradient(circle at 70px 60px,var(--su) 4.5px,transparent 5.5px) 0 0/120px 120px,radial-gradient(circle at 100px 16px,var(--bl) 4px,transparent 5px) 0 0/120px 120px,radial-gradient(circle at 40px 100px,var(--co2) 4.5px,transparent 5.5px) 0 0/120px 120px,radial-gradient(circle at 108px 96px,#8a4fd8 3.5px,transparent 4.5px) 0 0/120px 120px,var(--bg)}
+.bg-wellen{background:linear-gradient(180deg,var(--bg) 40%,color-mix(in srgb,var(--co2) 14%,var(--bg)))}
+.bg-wellen .waves,.bgt .waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+.bg-foto{background:#222 center/cover no-repeat}
+.bg-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+@media(prefers-reduced-motion:no-preference){#bgl.bg-aurora{animation:aur 22s ease-in-out infinite alternate}@keyframes aur{0%{background-position:0% 0%}100%{background-position:100% 100%}}}
+/* Glas-Look */
+.glass .card,.glass .hero.plain,.glass .seg,.glass .bears,.glass .who button{background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 35%,transparent)}
+.glass header{background:linear-gradient(135deg,color-mix(in srgb,var(--co) 82%,transparent),color-mix(in srgb,var(--co2) 70%,transparent));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.bgdark main>section>h2,.bgdark main>h2,.bgdark main>section>.note,.bgdark main>.note{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.bgdark main>section>h2 .mut{color:rgba(255,255,255,.8)}
+.bgg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bgt{position:relative;overflow:hidden;border:0;border-radius:16px;min-height:76px;padding:0;box-shadow:var(--sh);display:flex;align-items:flex-end}
+.bgt span{position:relative;z-index:1;margin:6px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.85);color:#1d1b24;font-size:12px;font-weight:800}
+.bgt[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.thumbs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.thumbs button{border:0;padding:0;width:52px;height:52px;border-radius:12px;overflow:hidden;box-shadow:var(--sh);background:var(--line)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.viewer{min-height:200px;display:grid;place-items:center;color:var(--mut)}.viewer img{max-width:100%;max-height:70vh;border-radius:18px;box-shadow:var(--sh)}
+.camz{display:grid;place-items:center;gap:10px;border:2px dashed var(--line);border-radius:20px;padding:22px;text-align:center;cursor:pointer;background:var(--card)}.camz img{max-width:100%;max-height:260px;border-radius:14px}
+.ups{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ups div{position:relative;width:74px;height:74px;border-radius:14px;overflow:hidden;box-shadow:var(--sh)}.ups img{width:100%;height:100%;object-fit:cover}.ups button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-weight:900;padding:0}
+.tag.rem{background:color-mix(in srgb,var(--co) 16%,var(--card));color:var(--coD)}
+@media(prefers-reduced-motion:no-preference){.tag.rem{animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}}
+.msgs{display:flex;flex-direction:column;gap:5px;padding:10px 0 4px}
+.dayl{align-self:center;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:4px 14px;font-size:12px;font-weight:800;color:var(--mut);margin:12px 0 6px;box-shadow:var(--sh)}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .av{width:32px;height:32px;font-size:14px}.msg .sp{width:32px;flex:none}
+.bub{background:var(--card);border-radius:20px 20px 20px 6px;padding:8px 13px 6px;box-shadow:var(--sh);white-space:pre-wrap;overflow-wrap:anywhere;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;max-width:100%}
+.me .bub{background:linear-gradient(135deg,var(--co),var(--co2));color:#fff;border-radius:20px 20px 6px 20px}
+.bub .who{display:block;font-size:13px;font-weight:800;color:var(--mc);margin-bottom:1px}
+.bub time{display:block;text-align:right;font-size:11px;opacity:.7;margin-top:2px;font-weight:700}
+.bub.big{background:none!important;box-shadow:none;font-size:46px;line-height:1.1;padding:0 4px;color:inherit}
+.bub.big time{font-size:11px;color:var(--mut)}
+.bub img{display:block;width:240px;max-width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin:2px 0 4px}
+.chatempty{text-align:center;padding:40px 16px}
+body.chat{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+#composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));z-index:6}
+#composer[hidden],#emo[hidden],#cprev[hidden]{display:none}
+.cbar{display:flex;align-items:flex-end;gap:2px;background:light-dark(rgba(255,255,255,.9),rgba(29,28,37,.92));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:26px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.cbar textarea{flex:1;border:0;background:transparent;resize:none;max-height:120px;min-height:42px;padding:10px 6px;box-shadow:none!important;line-height:1.35}
+.cbar>button,.cbar>label{width:38px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:none;color:var(--mut);flex:none;cursor:pointer;margin:0;padding:0}
+.cbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cSend{background:linear-gradient(135deg,var(--co),var(--co2));color:#fff}#cSend:disabled{opacity:.45}
+#emo{background:light-dark(rgba(255,255,255,.96),rgba(29,28,37,.96));border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:8px;margin-bottom:8px;max-height:230px;overflow:auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+#emo button{font-size:26px;border:0;background:none;min-height:44px;border-radius:12px;padding:0}#emo button:active{background:var(--line)}
+#cprev{display:flex;align-items:center;gap:10px;background:light-dark(rgba(255,255,255,.96),rgba(29,28,37,.96));border:1px solid var(--line);border-radius:18px;padding:8px;margin-bottom:8px;box-shadow:var(--sh)}#cprev img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.nb{position:absolute;top:4px;margin-left:22px;min-width:18px;height:18px;border-radius:9px;background:var(--co);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+nav button{position:relative}
+.hist{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:0 14px;margin-top:10px}.hist summary{min-height:52px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.task>div:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}.pen{flex-wrap:wrap}.pen .grow{min-width:60%}
+.pk{display:flex;width:100%}.pk label{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:99px;font-weight:800;color:var(--mut);cursor:pointer}.pk label:has(input:checked){background:var(--ink);color:var(--bg)}.pk input{position:absolute;opacity:0;pointer-events:none}
+.btn.wa{background:#25d366;color:#fff;box-shadow:0 6px 14px rgba(37,211,102,.3);text-decoration:none}.btn.wa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.dbtn{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.dbtn .btn{padding:8px 10px}
+.btn.tg{background:#229ED9;color:#fff;box-shadow:0 6px 14px rgba(34,158,217,.3);text-decoration:none}.btn.tg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.pctl .tg{grid-column:span 2}.pctl .wa.wspan{grid-column:span 2}
+.pctl .wspan{grid-column:span 4}.ev>div:last-child{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.hico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sos{border-left:6px solid #e2453c}.sos h3{display:flex;align-items:center;gap:8px;color:#e2453c;margin-bottom:6px}.sos .cico{width:22px;height:22px}
+.sosr{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}.sosr b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;color:#e2453c;white-space:nowrap}.sosr span{font-size:14px;font-weight:700}
+.kc .knum{font-size:15px;margin-top:3px}.kc .knum .mut{display:inline-block;min-width:62px}
+.kact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kact a{text-decoration:none}
+.star{color:#e0a000}.kh .cico{width:22px;height:22px;color:var(--coD)}
+input[type=search]{-webkit-appearance:none;appearance:none}
+.cbar #cMic.rec{background:#e2453c;color:#fff}.recdot{width:12px;height:12px;border-radius:50%;background:#e2453c;flex:none}@media(prefers-reduced-motion:no-preference){.recdot{animation:blink 1s infinite}}
+.bub.aud{cursor:default;min-width:230px}.bub.aud audio{width:100%;max-width:260px;height:40px;display:block;margin:2px 0}.bub .more{border:0;background:none;color:inherit;font-size:16px;padding:0 4px;cursor:pointer}
+.gifb{font-family:Fredoka,sans-serif;font-weight:600;font-size:13px;border:2px solid currentColor;border-radius:7px;padding:1px 4px;line-height:1.1}
+.bub img.gif{max-height:260px;object-fit:contain;background:transparent}
+#cprev img{margin-right:-4px}
+.gifpv{position:relative;display:grid;place-items:center;margin:8px 0}.gifpv canvas{width:min(260px,70vw);height:auto;aspect-ratio:1;border-radius:20px;background:var(--line);box-shadow:var(--sh)}.gifpv span{position:absolute;top:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
+.playsec{margin:4px 0 18px}
+.playbtn{width:100%;min-height:64px;font-size:18px;border-radius:22px;justify-content:center;gap:10px}.playbtn svg{width:28px;height:28px;stroke-width:2}.playbtn span{font-size:13px;opacity:.9;font-weight:700;margin-left:4px}
+.play.running,.play.paused{border-left:6px solid var(--co)}.play.req{border-left:6px solid var(--su)}.play.over{border-left:6px solid #e2453c}.play.den{border-left:6px solid #e2453c}
+.ring{position:relative;width:104px;height:104px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:9}.ring .rb{stroke:var(--line)}.ring .rf{stroke:var(--co);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.ring span{font-size:11px;color:var(--mut);font-weight:800}
+.play.paused .rf{stroke:var(--su)}.play.over .rf{stroke:#e2453c}
+.pctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.pctl .btn{padding:6px 4px}.pctl [data-act=p-ping]{grid-column:span 2}.pctl [data-act=p-stop]{grid-column:span 2}
+.ping{margin-top:10px;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--su) 22%,var(--card));font-weight:700}
+.chips{flex-wrap:wrap;gap:6px;background:none;box-shadow:none;padding:0}.chips label{flex:1 0 auto;background:var(--card);border:1.5px solid var(--line);padding:0 12px}
+.pings{display:grid;gap:8px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cats label{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:8px 4px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-size:12.5px;font-weight:800;text-align:center;cursor:pointer;color:var(--mut)}
+.cats label:has(input:checked){border-color:var(--co);background:color-mix(in srgb,var(--co) 14%,var(--card));color:var(--ink)}
+.cats input{position:absolute;opacity:0;pointer-events:none}
+.cico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cats label:has(input:checked) .cico{color:var(--coD)}
+.xr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.cbadge{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--co) 14%,var(--card));color:var(--coD)}.cbadge .cico{width:22px;height:22px}
+.debt{grid-template-columns:minmax(0,1fr)!important}.dbtn{display:flex;gap:8px;flex-wrap:wrap}.dbtn .btn{flex:1}
+.conf{border-left:6px solid var(--co)}.nud{border-left:6px solid var(--su)}.wait{opacity:.85}.rej{opacity:.6}
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.rv .btn{padding:6px 8px}
+.pen{border-left:6px solid #e2453c}.pen .num{color:#e2453c}
+.btn.danger{background:linear-gradient(135deg,#e2453c,#ff6b5a);box-shadow:0 6px 14px rgba(226,69,60,.3)}
+.num{text-align:right;white-space:nowrap;font-weight:900}
+.note{font-size:13px;color:var(--mut);margin:6px 4px}
+@media(prefers-reduced-motion:no-preference){.mag.pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.18) rotate(-6deg)}}main{animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div id="bgl" class="bg-punkte"></div>
+<header><svg class="deco" viewBox="0 0 300 220" aria-hidden="true"><defs><radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#fff8d6"/><stop offset=".4" stop-color="#ffd955"/><stop offset="1" stop-color="#f0a50c"/></radialGradient><radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#c9d3ff"/><stop offset=".45" stop-color="#5b74f0"/><stop offset="1" stop-color="#2f3fb8"/></radialGradient></defs><g opacity=".22" fill="#fff"><rect x="150" y="70" width="110" height="130" rx="10" transform="rotate(8 205 135)"/><rect x="60" y="100" width="100" height="90" rx="10" transform="rotate(-7 110 145)"/></g><circle cx="215" cy="74" r="30" fill="url(#g1)"/><circle cx="98" cy="108" r="17" fill="url(#g2)"/><circle cx="262" cy="160" r="13" fill="#fff" opacity=".9"/><circle cx="165" cy="40" r="7" fill="#fff" opacity=".6"/></svg><div class="hd"><div><h1 id="fam">Familie</h1><p id="sub">Wird geladen …</p></div><div class="row" style="gap:8px;flex:none"><button class="chip helpb" data-act="tab" data-t="kontakte" aria-label="Kontakte öffnen"><svg viewBox="0 0 24 24" class="hico"><rect x="4" y="3" width="15" height="18" rx="2.5"/><circle cx="11.5" cy="10" r="2.6"/><path d="M7.5 17c.8-2 2.3-3 4-3s3.2 1 4 3M2.5 7h3M2.5 12h3M2.5 17h3"/></svg></button><button class="chip helpb" data-act="help" aria-label="Anleitung öffnen">?</button><button class="chip" id="meChip" data-act="switch" hidden></button></div></div></header>
+<main id="app"><div class="card empty" style="margin-top:30px">Daten werden geladen …</div></main>
+<nav id="nav"></nav>
+<div id="composer" hidden><div id="emo" hidden></div><div id="cprev" hidden></div><div class="cbar"><button type="button" id="cEmo" aria-label="Smileys"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3.5 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button><label for="cImg" aria-label="Bild senden"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></label><input class="vh" type="file" id="cImg" accept="image/*" multiple><button type="button" id="cGif" aria-label="GIF erstellen"><span class="gifb">GIF</span></button><button type="button" id="cMic" aria-label="Sprachnachricht aufnehmen" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="cTxt" rows="1" placeholder="Nachricht …" aria-label="Nachricht"></textarea><button type="button" id="cSend" aria-label="Senden" disabled><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>
+<div id="dlg"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="supabase-adapter.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>ymd(new Date());
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const eur=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n||0);
+const fD=(s,o={weekday:'short',day:'numeric',month:'short'})=>parse(s).toLocaleDateString('de-DE',o);
+const ROLES={admin:'Admin',parent:'Elternteil',kid:'Kind',guest:'Gast'};
+const LEVELS=[[0,'Neuling'],[100,'Helfer'],[300,'Profi'],[700,'Held'],[1500,'Legende'],[3000,'Familien-Champion']];
+const COLORS=['#ff5a3c','#3448c5','#e09a00','#8a4fd8','#e0457b','#1f9bb5','#5b5866'];
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const TYPES={termin:'Termin',geburtstag:'Geburtstag',klassenarbeit:'Klassenarbeit'};
+const CATI=[['Kleidung','<path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>'],['Schule','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>'],['Freizeit','<path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/>'],['Sport & Verein','<circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M3 12h18"/>'],['Essen','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>'],['Arzt & Apotheke','<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>'],['Geschenke','<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S12 8 12 8zm0 0c2-4 6-4 6-1.5S12 8 12 8z"/>'],['Handy & Technik','<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'],['Haushalt','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['Sonstiges','<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
+const CATS=CATI.map(c=>c[0]);const CATOLD={'Kinder allgemein':'Sonstiges','Freizeit & Sport':'Freizeit'};
+const catIco=c=>{const n=CATOLD[c]||c,f=CATI.find(x=>x[0]===n)||CATI[CATI.length-1];return `<svg class="cico" viewBox="0 0 24 24" aria-hidden="true">${f[1]}</svg>`};
+const COLS=['members','tasks','done','rewards','redeem','events','expenses','avatars','bgs','exphist','nudges','play','contacts'];
+const S={members:[],tasks:[],done:[],rewards:[],redeem:[],events:[],expenses:[],avatars:[],bgs:[],exphist:[],nudges:[],play:[],contacts:[]};let CHAT=[],chatReady=false;
+let cfg={},db=null,dl=null,ready=false,got=new Set(),lb='week',calM=new Date(),calSel=today(),readOnly=false;
+let active=null;try{active=localStorage.getItem('fam.me')}catch(e){}
+const TABS=[['heute','Heute','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],['chat','Chat','<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>'],['kalender','Kalender','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['punkte','Punkte','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'],['geld','Geld','<rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 6V5h12v1"/>'],['admin','Admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>']];
+let tab=(location.hash.slice(1))||'heute';
+const me=()=>S.members.find(m=>m.id===active);
+const role=()=>me()?.role||'guest';
+const isAdmin=()=>role()==='admin';
+const isParent=()=>['admin','parent'].includes(role());
+const canAct=()=>role()!=='guest'&&!readOnly;
+const mem=id=>S.members.find(m=>m.id===id);
+const nm=id=>id==='all'?'Alle':(mem(id)?.name||'?');
+const THEMES=[{id:'tomate',n:'Tomate',a:'#ff5a3c',b:'#ff9238'},{id:'kobalt',n:'Kobalt',a:'#3448c5',b:'#4f9bff'},{id:'sonne',n:'Sonne',a:'#e09a00',b:'#ffc83d'},{id:'lila',n:'Lila',a:'#8a4fd8',b:'#c77dff'},{id:'pink',n:'Pink',a:'#e0457b',b:'#ff8fa3'},{id:'petrol',n:'Petrol',a:'#1f9bb5',b:'#3fd0c0'},{id:'minze',n:'Minze',a:'#12a58a',b:'#6fd6a0'},{id:'nacht',n:'Nacht',a:'#2b2f4a',b:'#6474ad'}];
+const themeOf=m=>THEMES.find(t=>t.id===m?.theme)||THEMES.find(t=>t.a===m?.color)||THEMES[0];
+const AVN={katze:'Katze',hund:'Hund',fuchs:'Fuchs',baer:'Bär',panda:'Panda',hase:'Hase',eule:'Eule',roboter:'Roboter',frosch:'Frosch',pinguin:'Pinguin',einhorn:'Einhorn'};
+const AV={katze:'<path d="M14 28 L17 9 L29 19Z M50 28 L47 9 L35 19Z" fill="#f4a64b"/><circle cx="32" cy="37" r="18" fill="#f4a64b"/><circle cx="25" cy="34" r="2.6" fill="#222"/><circle cx="39" cy="34" r="2.6" fill="#222"/><path d="M29 41h6l-3 3z" fill="#e0457b"/><path d="M32 44q-3 4-7 2M32 44q3 4 7 2" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+hund:'<ellipse cx="16" cy="33" rx="6" ry="12" fill="#7a4b2a"/><ellipse cx="48" cy="33" rx="6" ry="12" fill="#7a4b2a"/><circle cx="32" cy="35" r="17" fill="#e7c08e"/><ellipse cx="32" cy="43" rx="8" ry="6" fill="#fff3e0"/><circle cx="26" cy="32" r="2.6" fill="#222"/><circle cx="38" cy="32" r="2.6" fill="#222"/><ellipse cx="32" cy="40" rx="3.5" ry="2.5" fill="#222"/>',
+fuchs:'<path d="M13 16 L25 26 L17 34Z M51 16 L39 26 L47 34Z" fill="#c9501a"/><path d="M14 26 Q32 15 50 26 Q46 47 32 53 Q18 47 14 26Z" fill="#f07a2a"/><path d="M21 40 Q32 33 43 40 Q38 51 32 53 Q26 51 21 40Z" fill="#fff"/><circle cx="25" cy="33" r="2.4" fill="#222"/><circle cx="39" cy="33" r="2.4" fill="#222"/><circle cx="32" cy="45" r="2.4" fill="#222"/>',
+baer:'<circle cx="18" cy="21" r="7" fill="#8a5a3b"/><circle cx="46" cy="21" r="7" fill="#8a5a3b"/><circle cx="32" cy="36" r="18" fill="#8a5a3b"/><ellipse cx="32" cy="43" rx="8" ry="6.5" fill="#d9b08c"/><circle cx="25" cy="32" r="2.6" fill="#222"/><circle cx="39" cy="32" r="2.6" fill="#222"/><ellipse cx="32" cy="40.5" rx="3.2" ry="2.2" fill="#222"/>',
+panda:'<circle cx="18" cy="21" r="7" fill="#222"/><circle cx="46" cy="21" r="7" fill="#222"/><circle cx="32" cy="36" r="18" fill="#fff"/><ellipse cx="25" cy="33" rx="5" ry="6" fill="#222" transform="rotate(-20 25 33)"/><ellipse cx="39" cy="33" rx="5" ry="6" fill="#222" transform="rotate(20 39 33)"/><circle cx="25.5" cy="32" r="1.6" fill="#fff"/><circle cx="38.5" cy="32" r="1.6" fill="#fff"/><ellipse cx="32" cy="42" rx="3" ry="2" fill="#222"/>',
+hase:'<ellipse cx="24" cy="17" rx="5" ry="13" fill="#f1eef5"/><ellipse cx="40" cy="17" rx="5" ry="13" fill="#f1eef5"/><ellipse cx="24" cy="18" rx="2.2" ry="9" fill="#f7a8c0"/><ellipse cx="40" cy="18" rx="2.2" ry="9" fill="#f7a8c0"/><circle cx="32" cy="39" r="16" fill="#f1eef5"/><circle cx="26" cy="37" r="2.4" fill="#222"/><circle cx="38" cy="37" r="2.4" fill="#222"/><path d="M30 43h4l-2 2z" fill="#e0457b"/>',
+eule:'<path d="M15 22 L22 13 L28 20 L36 20 L42 13 L49 22 Q51 51 32 53 Q13 51 15 22Z" fill="#8b6a4f"/><circle cx="25" cy="30" r="7" fill="#fff"/><circle cx="39" cy="30" r="7" fill="#fff"/><circle cx="25" cy="30" r="3.2" fill="#222"/><circle cx="39" cy="30" r="3.2" fill="#222"/><path d="M29 37 L35 37 L32 42Z" fill="#f2a200"/><path d="M24 47 Q32 43 40 47" stroke="#c9a888" stroke-width="2" fill="none"/>',
+roboter:'<rect x="31" y="9" width="2" height="8" fill="#cfd6e4"/><circle cx="32" cy="9" r="3" fill="#ffc83d"/><rect x="16" y="17" width="32" height="30" rx="8" fill="#cfd6e4"/><rect x="21" y="24" width="22" height="11" rx="5" fill="#2b2f4a"/><circle cx="27" cy="29.5" r="2.5" fill="#5fe0ff"/><circle cx="37" cy="29.5" r="2.5" fill="#5fe0ff"/><rect x="25" y="39" width="14" height="3" rx="1.5" fill="#8a93a8"/>',
+frosch:'<circle cx="22" cy="23" r="8" fill="#6cc04a"/><circle cx="42" cy="23" r="8" fill="#6cc04a"/><ellipse cx="32" cy="39" rx="20" ry="15" fill="#6cc04a"/><circle cx="22" cy="22" r="4.5" fill="#fff"/><circle cx="42" cy="22" r="4.5" fill="#fff"/><circle cx="22" cy="22" r="2.3" fill="#222"/><circle cx="42" cy="22" r="2.3" fill="#222"/><path d="M22 41 Q32 49 42 41" stroke="#2d5e1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+pinguin:'<ellipse cx="32" cy="37" rx="18" ry="20" fill="#2b2f3a"/><ellipse cx="32" cy="41" rx="12" ry="14" fill="#fff"/><circle cx="27" cy="33" r="2.4" fill="#222"/><circle cx="37" cy="33" r="2.4" fill="#222"/><path d="M28 38 L36 38 L32 43Z" fill="#f2a200"/>',
+einhorn:'<path d="M32 5 L35.5 19 L28.5 19Z" fill="#ffc83d"/><path d="M19 23 L21 12 L28 20Z M45 23 L43 12 L36 20Z" fill="#fff"/><circle cx="32" cy="37" r="17" fill="#fff"/><path d="M15 31 Q13 16 31 19 Q20 25 22 36Z" fill="#c77dff"/><circle cx="26" cy="36" r="2.4" fill="#222"/><circle cx="38" cy="36" r="2.4" fill="#222"/><circle cx="22" cy="42" r="3" fill="#f7a8c0"/><circle cx="42" cy="42" r="3" fill="#f7a8c0"/>'};
+const SH=c=>`<path d="M9 64Q11 47 32 47Q53 47 55 64Z" fill="${c}"/>`;
+const HERO={
+ninja:SH('#23232e')+'<circle cx="32" cy="30" r="15" fill="#2d2d3a"/><rect x="18" y="25" width="28" height="10" rx="5" fill="#f2c29b"/><path d="M17 21h30v4.5H17z" fill="#e2453c"/><path d="M46 22l10-4-3 6 4 3-11-2z" fill="#e2453c"/><path d="M22 27.5l6 1.6M42 27.5l-6 1.6" stroke="#1d1d26" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="31" r="2" fill="#1d1d26"/><circle cx="38" cy="31" r="2" fill="#1d1d26"/>',
+astronaut:SH('#e9edf5')+'<rect x="26" y="51" width="12" height="6" rx="2" fill="#ff7a3c"/><circle cx="32" cy="29" r="18" fill="#f4f6fb" stroke="#c9d1e0" stroke-width="2"/><rect x="18.5" y="20" width="27" height="19" rx="9.5" fill="url(#av-as)"/><path d="M23 25q4-3 9-2" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".75" fill="none"/><circle cx="40" cy="34" r="1.3" fill="#fff" opacity=".6"/><defs><linearGradient id="av-as" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a7a"/><stop offset=".55" stop-color="#1b1d4a"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient></defs>',
+ritter:SH('#8d96a8')+'<path d="M33 9q14 0 14 14" stroke="#e2453c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M17 31q0-18 15-18t15 18v11q-15 7-30 0z" fill="url(#av-kn)"/><rect x="20" y="27" width="24" height="4.5" rx="2.2" fill="#2b2f3a"/><path d="M32 32v11" stroke="#7b8498" stroke-width="2"/><g fill="#5b6377"><circle cx="26" cy="37" r="1.2"/><circle cx="38" cy="37" r="1.2"/><circle cx="26" cy="41" r="1.2"/><circle cx="38" cy="41" r="1.2"/></g><defs><linearGradient id="av-kn" x1="0" x2="1"><stop offset="0" stop-color="#eef1f7"/><stop offset="1" stop-color="#9aa4b8"/></linearGradient></defs>',
+zauberer:SH('#5b3fb8')+'<circle cx="32" cy="33" r="10.5" fill="#f2c29b"/><path d="M21 35q11 24 22 0q-4 6-11 6t-11-6z" fill="#f4f1ea"/><path d="M32 2L47 25H17Z" fill="#6c4ad6"/><ellipse cx="32" cy="25" rx="19" ry="4" fill="#5434b0"/><path d="M31 10l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#ffd84a"/><circle cx="38" cy="19" r="1.2" fill="#ffd84a"/><circle cx="28" cy="32" r="1.8" fill="#222"/><circle cx="36" cy="32" r="1.8" fill="#222"/>',
+pirat:SH('#1f2a44')+'<path d="M26 47l6 8 6-8" fill="#fff"/><circle cx="32" cy="31" r="14" fill="#e8b48a"/><path d="M17 28q1-14 15-14t15 14z" fill="#d93a32"/><circle cx="47" cy="27" r="3" fill="#d93a32"/><path d="M48 28l6 6-7-2z" fill="#d93a32"/><g fill="#fff" opacity=".9"><circle cx="25" cy="21" r="1.4"/><circle cx="32" cy="19" r="1.4"/><circle cx="39" cy="21" r="1.4"/></g><path d="M19 26l22 9" stroke="#222" stroke-width="1.5"/><ellipse cx="37" cy="32" rx="4" ry="3.6" fill="#222"/><circle cx="27" cy="32" r="2" fill="#222"/><path d="M26 39q6 4 12 0" stroke="#7a3b22" stroke-width="2" fill="none" stroke-linecap="round"/>',
+alien:SH('#5a3fd0')+'<path d="M24 17l-5-10M40 17l5-10" stroke="#7ee08a" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="7" r="3" fill="#ffd84a"/><circle cx="45" cy="7" r="3" fill="#ffd84a"/><path d="M32 13c11 0 17 8 17 16 0 10-9 19-17 19S15 39 15 29c0-8 6-16 17-16z" fill="url(#av-al)"/><ellipse cx="25" cy="30" rx="5" ry="7" transform="rotate(-25 25 30)" fill="#15122a"/><ellipse cx="39" cy="30" rx="5" ry="7" transform="rotate(25 39 30)" fill="#15122a"/><circle cx="23.5" cy="27" r="1.6" fill="#fff"/><circle cx="37.5" cy="27" r="1.6" fill="#fff"/><path d="M29 41q3 2 6 0" stroke="#2f7a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/><defs><linearGradient id="av-al" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0a2"/><stop offset="1" stop-color="#4cc36a"/></linearGradient></defs>',
+zombie:SH('#4a6fa5')+'<path d="M20 52l4 4 3-4" stroke="#2f4a75" stroke-width="2" fill="none"/><circle cx="32" cy="31" r="15" fill="#9cc79a"/><path d="M17 27q2-13 15-13 9 0 13 6l-4-1 2 4-5-2-1 4-3-4-3 3-1-4-5 3z" fill="#4a3b30"/><circle cx="26" cy="31" r="3.4" fill="#fff"/><circle cx="26" cy="31" r="1.5" fill="#222"/><circle cx="38" cy="31" r="2.2" fill="#222"/><path d="M26 40h12" stroke="#3d5a3c" stroke-width="2" stroke-linecap="round"/><path d="M29 38v4M32 38v4M35 38v4" stroke="#3d5a3c" stroke-width="1.3"/><path d="M40 23l4 4M43 23l-1 5" stroke="#3d5a3c" stroke-width="1.2"/>',
+drache:SH('#2f8f5b')+'<path d="M20 21l-5-12 10 7M44 21l5-12-10 7" fill="#ffd84a"/><path d="M32 14c10 0 16 7 16 15 0 4-1 7-3 9H19c-2-2-3-5-3-9 0-8 6-15 16-15z" fill="url(#av-dr)"/><path d="M28 16l4-6 4 6" fill="#ff7a3c"/><ellipse cx="32" cy="40" rx="13" ry="8" fill="#5fcf8a"/><circle cx="27" cy="41" r="1.3" fill="#1f4d33"/><circle cx="37" cy="41" r="1.3" fill="#1f4d33"/><ellipse cx="25" cy="27" rx="3.6" ry="4.6" fill="#fff"/><ellipse cx="39" cy="27" rx="3.6" ry="4.6" fill="#fff"/><ellipse cx="25.6" cy="28" rx="1.6" ry="3" fill="#1b1b1b"/><ellipse cx="39.6" cy="28" rx="1.6" ry="3" fill="#1b1b1b"/><defs><linearGradient id="av-dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd18a"/><stop offset="1" stop-color="#2a9d63"/></linearGradient></defs>',
+gamer:SH('#1f1f2b')+'<path d="M24 50h16v3H24z" fill="#3dfcc4"/><circle cx="32" cy="32" r="13" fill="#c98d64"/><path d="M18 28q1-13 14-13t14 13z" fill="#ff4f7b"/><path d="M31 25h21q-1 4-6 4H31z" fill="#e2366a"/><path d="M15.5 34a16.5 16.5 0 0 1 33 0" stroke="#2b2b38" stroke-width="3" fill="none"/><rect x="12.5" y="30" width="6.5" height="11" rx="3.2" fill="#2b2b38"/><rect x="45" y="30" width="6.5" height="11" rx="3.2" fill="#2b2b38"/><path d="M16 40q2 7 9 7" stroke="#2b2b38" stroke-width="2" fill="none"/><circle cx="25" cy="47" r="2" fill="#3dfcc4"/><circle cx="27" cy="33" r="1.8" fill="#222"/><circle cx="37" cy="33" r="1.8" fill="#222"/><path d="M28 38q4 3 8 0" stroke="#7a4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+held:'<path d="M7 64Q11 46 32 46Q53 46 57 64Z" fill="#2f5bea"/><path d="M22 46l10 9 10-9" fill="#e2453c"/><circle cx="32" cy="30" r="14" fill="#f2c29b"/><path d="M18 28q0-14 14-14t14 14q-4-6-14-6t-14 6z" fill="#3a2418"/><path d="M18 28q14-5 28 0v6q-6 3-14 0-8 3-14 0z" fill="#e2453c"/><ellipse cx="26" cy="31" rx="3" ry="2" fill="#fff"/><ellipse cx="38" cy="31" rx="3" ry="2" fill="#fff"/><path d="M27 39q5 3 10 0" stroke="#9a5b3b" stroke-width="2" fill="none" stroke-linecap="round"/>',
+koenigin:SH('#c7366e')+'<path d="M17 37q-1 12 4 15M47 37q1 12-4 15" stroke="#6a3b24" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="32" cy="32" r="13" fill="#e8b48a"/><path d="M17 36q-2-18 15-19 17 1 15 19-2-10-15-11-13 1-15 11z" fill="#6a3b24"/><path d="M22 17l4 5 6-8 6 8 4-5-1 8H23z" fill="#ffd84a"/><circle cx="32" cy="18" r="1.4" fill="#e2453c"/><circle cx="27" cy="33" r="1.8" fill="#222"/><circle cx="37" cy="33" r="1.8" fill="#222"/><path d="M28 38q4 3 8 0" stroke="#9a5b3b" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="23" cy="37" r="2" fill="#ff9fb2" opacity=".7"/><circle cx="41" cy="37" r="2" fill="#ff9fb2" opacity=".7"/>',
+rennfahrer:SH('#e2453c')+'<path d="M28 47h8v17h-8z" fill="#fff"/><path d="M14 34q0-20 18-20t18 20v6q0 7-7 7H21q-7 0-7-7z" fill="url(#av-rf)"/><path d="M18 28h28q2 0 2 3v5q0 3-3 3H19q-3 0-3-3v-5q0-3 2-3z" fill="#1a1d2e"/><path d="M21 31.5h9" stroke="#5fe0ff" stroke-width="2" stroke-linecap="round"/><path d="M25 15q8 4 8 13" stroke="#fff" stroke-width="3" fill="none"/><defs><linearGradient id="av-rf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#ff8a3c"/></linearGradient></defs>',
+cyborg:SH('#2b2f4a')+'<path d="M32 15v-4" stroke="#9aa4c8" stroke-width="2"/><circle cx="32" cy="10" r="3" fill="#ff4f7b"/><rect x="16" y="15" width="32" height="30" rx="12" fill="url(#av-cy)"/><rect x="19" y="24" width="26" height="10" rx="5" fill="#0d0f1f"/><rect x="22" y="27.5" width="20" height="3" rx="1.5" fill="#3dfcc4"/><rect x="27" y="38" width="10" height="2" rx="1" fill="#9aa4c8"/><defs><linearGradient id="av-cy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1ff"/><stop offset="1" stop-color="#a7b2d9"/></linearGradient></defs>',
+geist:'<path d="M16 30a16 16 0 0 1 32 0v27l-5-4-5 4-6-4-6 4-5-4-5 4z" fill="#f6f4ff"/><ellipse cx="26" cy="31" rx="3" ry="4" fill="#2b2240"/><ellipse cx="38" cy="31" rx="3" ry="4" fill="#2b2240"/><ellipse cx="32" cy="40" rx="3" ry="3.5" fill="#2b2240"/><circle cx="22" cy="37" r="2.5" fill="#ffb3c7"/><circle cx="42" cy="37" r="2.5" fill="#ffb3c7"/>'};
+const ANIMALS=Object.keys(AV);Object.assign(AV,HERO);Object.assign(AVN,{ninja:'Ninja',astronaut:'Astronaut',ritter:'Ritter',zauberer:'Zauberer',pirat:'Pirat',alien:'Alien',zombie:'Zombie',drache:'Drache',gamer:'Gamer',held:'Superheld',koenigin:'Königin',rennfahrer:'Rennfahrer',cyborg:'Cyborg',geist:'Geist'});const HEROES=Object.keys(HERO);
+const IMGRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function avInner(m,img){if(m?.avatar==='img'){const src=img??S.avatars.find(a=>a.id===m.id)?.img;if(src&&IMGRE.test(src))return `<img src="${src}" alt="">`}const k=String(m?.avatar||'').slice(2);if(String(m?.avatar||'').startsWith('p:')&&AV[k])return `<svg viewBox="0 0 64 64" aria-hidden="true">${AV[k]}</svg>`;return esc((m?.name||'?').slice(0,1).toUpperCase())}
+const av=(m,s='',img)=>{const t=themeOf(m);return `<span class="av" style="background:linear-gradient(135deg,${t.a},${t.b});${s}">${avInner(m,img)}</span>`};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+async function run(p){try{await p;return true}catch(e){if(e?.code==='invalid_argument'){readOnly=true;toast('Speichern wurde abgelehnt – bitte neu anmelden.');render()}else if(e?.code==='quota_exceeded')toast('Speicher voll – bitte alte Einträge löschen.');else toast('Speichern fehlgeschlagen – bitte nochmal versuchen.');return false}}
+const put=(c,id,d)=>run((id?db.collection(c).doc(id):db.collection(c).doc()).set(d));
+const del=(c,id)=>run(db.collection(c).doc(id).delete());
+
+/* ---------- Punkte ---------- */
+const earned=(mid,from)=>S.done.filter(d=>d.memberId===mid&&d.status==='ok'&&(!from||d.day>=from)).reduce((a,d)=>a+(+d.points||0),0);
+const spent=mid=>S.redeem.filter(r=>r.memberId===mid&&r.status!=='no').reduce((a,r)=>a+(+r.cost||0),0);
+const balance=mid=>earned(mid)-spent(mid);
+function level(p){let i=0;LEVELS.forEach((l,k)=>{if(p>=l[0])i=k});const nx=LEVELS[i+1];return{name:LEVELS[i][1],next:nx,pct:nx?Math.max(0,Math.min(100,Math.round((p-LEVELS[i][0])/(nx[0]-LEVELS[i][0])*100))):100}}
+function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+const rewardTxt=r=>r.kind==='time'?`${+r.value||0} Min Spielzeit`:r.kind==='money'?eur(+r.value):'';
+
+/* ---------- Aufgaben ---------- */
+function occurs(t,date){if(t.active===false)return false;if(t.repeat==='daily')return true;if(t.repeat==='weekly')return(t.weekdays||[]).includes(parse(date).getDay());return!t.due||t.due<=date}
+const period=(t,date)=>t.repeat==='once'?'once':date;
+const doneRec=(t,date)=>S.done.find(d=>d.taskId===t.id&&d.period===period(t,date)&&d.status!=='no');
+function todayTasks(){const d=today(),m=me();return S.tasks.filter(t=>occurs(t,d)).filter(t=>{const r=doneRec(t,d);if(t.repeat==='once'&&r&&r.day!==d)return false;return isParent()||t.assignee==='all'||t.assignee===m?.id}).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
+
+/* ---------- Kalender ---------- */
+function allEvents(){const v=S.members.filter(m=>m.birthday).map(m=>({id:'b-'+m.id,title:'Geburtstag '+m.name,type:'geburtstag',date:m.birthday,yearly:true,memberId:m.id,virtual:true}));return S.events.concat(v)}
+const evOn=date=>allEvents().filter(e=>e.yearly?(e.date.slice(5)===date.slice(5)&&e.date<=date):e.date===date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+function upcoming(n){const out=[];for(let i=0;i<n;i++){const d=addD(today(),i);evOn(d).forEach(e=>out.push({...e,on:d}))}return out}
+const age=(e,on)=>e.type==='geburtstag'&&e.date.slice(0,4)<on.slice(0,4)?` – wird ${+on.slice(0,4)-+e.date.slice(0,4)}`:'';
+
+/* ---------- Geld ---------- */
+const parents=()=>S.members.filter(m=>['admin','parent'].includes(m.role));
+function nets(){const n={};S.expenses.forEach(x=>{n[x.payer]=(n[x.payer]||0)+(+x.amount||0);for(const[k,v]of Object.entries(x.shares||{}))n[k]=(n[k]||0)-(+v||0)});return n}
+function settlements(){const o={};const add=(f,t,v)=>{if(f===t||!(v>0))return;const k=f<t?f+'|'+t:t+'|'+f;o[k]=(o[k]||0)+(f<t?v:-v)};
+ S.expenses.filter(x=>x.kind!=='settle'||!x.status||x.status==='ok').forEach(x=>{for(const[k,v]of Object.entries(x.shares||{}))add(k,x.payer,+v||0)});
+ return Object.entries(o).filter(([,v])=>Math.abs(v)>0.004).map(([k,v])=>{const[a,b]=k.split('|');return v>0?{from:a,to:b,a:v}:{from:b,to:a,a:-v}}).sort((p,q)=>q.a-p.a)}
+
+/* ---------- Ansichten ---------- */
+const EVERY={'':'Nur einmal','30':'Alle 30 Minuten','60':'Jede Stunde','120':'Alle 2 Stunden','day':'Jeden Tag bis erledigt'};
+const mins=h=>{const[a,b]=String(h).split(':').map(Number);return a*60+(b||0)};
+const hm=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+function slots(t){if(!t.time)return[];const st=mins(t.time),ev=+t.every;if(!ev)return[t.time];const end=Math.max(st,mins(t.until||'20:00')),out=[];for(let x=st;x<=end&&out.length<12;x+=ev)out.push(hm(x));return out}
+function remDue(t){if(!t.time)return false;const d=today(),m=me();if(!m||!(t.assignee==='all'||t.assignee===m.id||isParent()))return false;if(!occurs(t,d)||doneRec(t,d))return false;
+ const now=new Date().getHours()*60+new Date().getMinutes();if(t.repeat==='once'&&t.due&&t.due<d)return true;return slots(t).some(x=>mins(x)<=now)}
+let remSeen={};try{remSeen=JSON.parse(localStorage.getItem('fam.rem')||'{}')}catch(e){}
+function checkRem(){const m=me();if(!ready||!m||m.role==='guest')return;cleanup();const d=today(),now=new Date().getHours()*60+new Date().getMinutes();let msg=[],n=0;
+ S.tasks.filter(t=>t.time&&(t.assignee==='all'||t.assignee===m.id)&&occurs(t,d)&&!doneRec(t,d)).forEach(t=>{const due=(t.repeat==='once'&&t.due&&t.due<d)?[t.time]:slots(t).filter(x=>mins(x)<=now);if(!due.length)return;n++;
+  const k=m.id+'|'+t.id+'|'+d+'|'+due[due.length-1];if(!remSeen[k]){remSeen[k]=1;msg.push(t.title)}});
+ S.nudges.filter(n=>n.to===m.id&&!n.seen).forEach(n=>{const k=m.id+'|nud|'+n.id;if(!remSeen[k]){remSeen[k]=1;msg.push(`${nm(n.from)} erinnert dich: ${eur(n.amount)} bezahlen`)}});
+ S.expenses.filter(x=>x.kind==='settle'&&x.status==='pending'&&Object.keys(x.shares||{})[0]===m.id).forEach(x=>{const k=m.id+'|conf|'+x.id;if(!remSeen[k]){remSeen[k]=1;msg.push(`Bitte bestätigen: ${eur(+x.amount)} von ${nm(x.payer)}`)}});
+ if(isParent()){const p=S.done.filter(x=>x.status==='pending').length;if(p){const k=m.id+'|pend|'+d+'|'+Math.floor(now/60);if(!remSeen[k]){remSeen[k]=1;msg.push(p+' Aufgabe(n) warten auf dein OK')}}}
+ document.title=(n?`(${n}) `:'')+'Familien-App';
+ if(msg.length){toast('Erinnerung: '+msg.join(' · '));try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}try{const ks=Object.keys(remSeen);if(ks.length>300)ks.slice(0,ks.length-200).forEach(x=>delete remSeen[x]);localStorage.setItem('fam.rem',JSON.stringify(remSeen))}catch(e){}if(tab==='heute')render()}}
+let cleaned=false;function cleanup(){if(cleaned||!isParent()||readOnly)return;cleaned=true;const lim=addD(today(),-30);S.done.filter(x=>x.hasPhoto&&x.day<lim).slice(0,20).forEach(async x=>{if(await del('proofs',x.id))run(db.collection('done').doc(x.id).update({hasPhoto:false}))})}
+setInterval(checkRem,60000);
+function taskCard(t){const d=today(),r=doneRec(t,d),m=me(),late=t.repeat==='once'&&t.due&&t.due<d&&!r;
+ const mine=t.assignee==='all'||t.assignee===m?.id||isParent();
+ let st='';if(r&&r.status==='ok')st=`<span class="tag">Erledigt${t.assignee==='all'?' von '+esc(nm(r.memberId)):''}</span>`;
+ else if(r)st=`<span class="tag y">Wartet auf OK</span> ${r.memberId===m?.id||isParent()?`<button class="btn ghost sm" data-act="undo" data-id="${esc(r.id)}">Zurück</button>`:''}`;
+ else if(canAct()&&mine)st=`<button class="btn" data-act="tick" data-id="${esc(t.id)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Erledigt</button>`;
+ const mc=t.assignee==='all'?'var(--su)':themeOf(mem(t.assignee)).a;const rm=!r&&remDue(t);return `<div class="card task row${r?' done':''}" style="--mc:${mc}"><div class="mag">${+t.points||0}<small>Pkt</small></div><div class="grow"><h3>${esc(t.title)}</h3><div class="mut">${esc(nm(t.assignee))}${t.time?' · ab '+esc(t.time)+(t.every&&t.every!=='day'?' · '+esc(EVERY[t.every]||''):''):''}${late?' · <b style="color:var(--coD)">überfällig</b>':''}</div>${rm||t.photo||(!r&&isParent()&&canAct())?`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${rm?'<span class="tag rem">Erinnerung!</span>':''}${t.photo&&!r?'<span class="tag y">Foto nötig</span>':''}${!r&&isParent()&&canAct()?`<button class="btn ghost sm" data-act="pen" data-t="${esc(t.id)}">Strafe</button>${t.assignee!=='all'?waBtn(t.assignee,`Hallo ${nm(t.assignee)}, denk bitte an deine Aufgabe: ${t.title} (${+t.points||0} Punkte). 💪`,'Erinnern','btn wa sm'):''}`:''}</div>`:''}${r&&r.thumb?`<div class="thumbs">${thumbBtn(r.thumb,'proofs/'+r.id)}</div>`:''}</div><div>${st}</div></div>`}
+function evRow(e,on,btn=true){return `<div class="card ev"><div class="t">${e.time?esc(e.time):'<span class="mut">ganztags</span>'}</div><div class="row"><span class="stripe k-${esc(TYPES[e.type]?e.type:'termin')}"></span><div><h3>${esc(e.title)}${esc(age(e,on))}</h3><div class="mut">${esc(TYPES[e.type]||'Termin')}${e.memberId?' · '+esc(nm(e.memberId)):''}${on!==today()?' · '+esc(fD(on)):''}${e.note?' · '+esc(e.note):''}</div>${(e.thumbs||[]).length?`<div class="thumbs">${e.thumbs.map(x=>thumbBtn(x.t,'evimg/'+e.id+'_'+x.s)).join('')}</div>`:''}</div></div><div>${btn&&!e.virtual&&canAct()?`<button class="btn ghost sm" data-act="ev-edit" data-id="${esc(e.id)}">Ändern</button>${waBtn(e.memberId||'',`📅 ${TYPES[e.type]||'Termin'}: ${e.title}${e.memberId?' ('+nm(e.memberId)+')':''} – ${fD(on,{weekday:'long',day:'numeric',month:'long'})}${e.time?', '+e.time+' Uhr':''}${e.note?' · '+e.note:''}`,'Teilen','btn wa sm')}`:''}</div></div>`}
+
+function vHeute(){const m=me(),d=today(),tl=todayTasks();let h='';
+ if(m.role!=='guest'){const p=earned(m.id),L=level(p);h+=`<div class="hero"><div class="mag pop" style="width:84px;height:84px;font-size:28px">${balance(m.id)}<small>Pkt</small></div><div><div class="mut">Hallo ${esc(m.name)} · Rang</div><h3 style="font-size:22px">${esc(L.name)}</h3><div class="bar" style="margin:8px 0 4px"><i style="width:${L.pct}%"></i></div><div class="mut">${L.next?`Noch ${L.next[0]-p} Punkte bis ${esc(L.next[1])}`:'Höchster Rang erreicht'}</div>${m.role==='kid'||timeBal(m.id)?`<div class="mut" style="margin-top:4px">Spielzeit-Konto: <b style="color:#fff">${esc(fmtMin(timeBal(m.id)))}</b></div>`:''}</div></div>`}
+ if(isParent()){const pd=S.done.filter(x=>x.status==='pending'),pr=S.redeem.filter(x=>x.status==='pending');
+  if(pd.length||pr.length)h+=`<section><h2>Zu prüfen <span class="tag r">${pd.length+pr.length}</span></h2>${pd.map(x=>`<div class="card"><div class="row"><div class="mag">${+x.points||0}<small>Pkt</small></div><div class="grow"><h3>${esc(x.title)}</h3><div class="mut">${esc(nm(x.memberId))} · ${esc(fD(x.day))}${x.hasPhoto?' · mit Foto':''}</div>${x.thumb?`<div class="thumbs">${thumbBtn(x.thumb,'proofs/'+x.id)}</div>`:''}</div></div><div class="rv"><button class="btn sm" data-act="ok-done" data-id="${esc(x.id)}">Alles gut</button><button class="btn sec sm" data-act="part-done" data-id="${esc(x.id)}">Nur teilweise</button><button class="btn ghost sm" data-act="no-done" data-id="${esc(x.id)}">Nicht erledigt</button></div></div>`).join('')}${pr.map(x=>`<div class="card row"><div class="grow"><h3>${esc(x.title)}</h3><div class="mut">${esc(nm(x.memberId))} möchte einlösen · ${+x.cost} Pkt${x.kind!=='other'?' · '+esc(rewardTxt(x)):''}</div></div><button class="btn sm" data-act="ok-red" data-id="${esc(x.id)}">Geben</button><button class="btn ghost sm" data-act="no-red" data-id="${esc(x.id)}">Nein</button></div>`).join('')}</section>`}
+ h+=playSection();
+ {const nn=S.nudges.filter(n=>n.to===m.id&&!n.seen).length,cc=S.expenses.filter(x=>x.kind==='settle'&&x.status==='pending'&&Object.keys(x.shares||{})[0]===m.id).length;if(nn||cc)h+=`<div class="card nud row" style="margin-top:4px"><div class="grow"><h3>${cc?`${cc} Zahlung${cc>1?'en':''} bitte bestätigen`:''}${cc&&nn?' · ':''}${nn?`${nn}× ans Bezahlen erinnert`:''}</h3><div class="mut">Im Bereich Geld erledigen</div></div><button class="btn sm" data-act="tab" data-t="geld">Öffnen</button></div>`}
+ const pens=S.done.filter(x=>x.kind==='penalty'&&x.day>=addD(d,-6)&&(isParent()||x.memberId===m.id)).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,5);
+ if(pens.length)h+=`<section><h2>Strafen <span class="mut">letzte 7 Tage</span></h2>${pens.map(x=>`<div class="card row pen"><div class="grow"><h3>${esc(x.title)}</h3><div class="mut">${esc(nm(x.memberId))} · ${esc(fD(x.day))} · von ${esc(nm(x.by))}${x.note?' · '+esc(x.note):''}</div></div><div class="num">${esc(penTxt(x))}</div>${isAdmin()&&canAct()?`<button class="btn ghost sm" data-act="pen-del" data-id="${esc(x.id)}" aria-label="Strafpunkte zurücknehmen">Zurücknehmen</button>`:''}</div>`).join('')}</section>`;
+ const open=tl.filter(t=>!doneRec(t,d)).length;
+ h+=`<section><h2>Aufgaben heute <span class="tag">${open} offen</span></h2>${tl.length?tl.map(taskCard).join(''):`<div class="card empty">${S.tasks.length?'Heute nichts zu tun – frei!':'Noch keine Aufgaben. '+(isAdmin()?'Lege sie unter Admin an.':'Der Admin legt sie an.')}</div>`}</section>`;
+ const ev=evOn(d),up=upcoming(15).filter(e=>e.on!==d).slice(0,5);
+ h+=`<section><h2>Heute im Kalender</h2>${ev.length?ev.map(e=>evRow(e,d)).join(''):'<div class="card empty">Keine Termine heute.</div>'}${up.length?`<h2>Demnächst</h2>${up.map(e=>evRow(e,e.on,false)).join('')}`:''}</section>`;
+ return h}
+
+function vPunkte(){const m=me(),from=lb==='week'?weekStart():lb==='month'?today().slice(0,8)+'01':null;
+ const ppl=S.members.filter(x=>x.role!=='guest').map(x=>({m:x,p:earned(x.id,from)})).sort((a,b)=>b.p-a.p);
+ let h=`<section><h2>Rangliste${isParent()&&canAct()?'<button class="btn danger sm" data-act="pen">Strafe</button>':''}</h2><div class="seg">${[['week','Woche'],['month','Monat'],['all','Gesamt']].map(([k,l])=>`<button data-act="lb" data-r="${k}" aria-pressed="${lb===k}">${l}</button>`).join('')}</div><div class="card">${ppl.map((x,i)=>`<div class="lb${i<3&&x.p>0?' p'+(i+1):''}"><b>${i+1}</b>${av(x.m)}<div><h3>${esc(x.m.name)}</h3><div class="mut">${esc(level(earned(x.m.id)).name)}</div></div><div class="num">${x.p} Pkt</div></div>`).join('')||'<div class="empty">Noch niemand da.</div>'}</div></section>`;
+ const bal=m.role!=='guest'?balance(m.id):0;
+ {const ks=S.members.filter(x=>x.role==='kid'&&(isParent()||x.id===m.id));if(ks.length)h+=`<section><h2>Spielzeit-Konto</h2><div class="card">${ks.map(k=>{const v=timeBal(k.id);return`<div class="lb" style="grid-template-columns:auto minmax(0,1fr) auto">${av(k)}<div><h3>${esc(k.name)}</h3><div class="mut">${v<0?'Spielzeit im Minus':'verfügbar'}</div></div><div class="num" style="${v<0?'color:#e2453c':''}">${esc(fmtMin(v))}</div>${isParent()&&canAct()?`<div class="row" style="grid-column:1/-1;gap:6px;justify-content:flex-end"><button class="btn sec sm" data-act="tadd" data-id="${esc(k.id)}">+ Gutschreiben</button><button class="btn ghost sm" data-act="tuse" data-id="${esc(k.id)}">Genutzt abbuchen</button></div>`:''}</div>`}).join('')}</div>${m.role==='kid'&&canAct()&&!activePlay(m.id)?'<button class="btn co" style="width:100%;margin-top:4px" data-act="p-req">Spielzeit anfragen</button>':''}<p class="note">Spielzeit kommt dazu durch eingelöste Belohnungen oder Gutschrift und wird weniger durch Nutzung oder Spielzeit-Strafen.</p></section>`}
+ h+=`<section><h2>Belohnungen <span class="mut">Dein Guthaben: ${bal} Pkt</span></h2>${S.rewards.length?S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="card row"><div class="mag">${+r.cost||0}<small>Pkt</small></div><div class="grow"><h3>${esc(r.title)}</h3><div class="mut">${esc(rewardTxt(r))}</div></div>${canAct()?`<button class="btn${bal<r.cost?' ghost':''}" data-act="redeem" data-id="${esc(r.id)}" ${bal<r.cost?'disabled':''}>Einlösen</button>`:''}</div>`).join(''):'<div class="card empty">Noch keine Belohnungen angelegt.</div>'}</section>`;
+ if(m.role!=='guest'){const hist=[...S.done.filter(x=>x.memberId===m.id).map(x=>({d:x.day,t:x.title,p:+x.points,s:x.status,k:x.kind,part:x.partial,mi:x.unit==='min'||x.kind==='timeuse'?-(+x.minutes||0):x.kind==='timeadd'?+x.minutes||0:0})),...S.redeem.filter(x=>x.memberId===m.id).map(x=>({d:x.day,t:'Eingelöst: '+x.title,p:-x.cost,s:x.status}))].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,25);
+  h+=`<section><h2>Mein Verlauf</h2><div class="card">${hist.map(x=>`<div class="lb" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${esc(x.t)}</h3><div class="mut">${esc(x.d?fD(x.d):'')} · ${x.k==='penalty'?'Strafe':x.k==='timeuse'?'Spielzeit':x.k==='timeadd'?'Gutschrift':x.part?'teilweise':x.s==='ok'?'bestätigt':x.s==='no'?'abgelehnt':'wartet'}</div></div><div class="num" style="${x.s==='no'?'text-decoration:line-through;opacity:.5':''}">${x.mi?esc((x.mi>0?'+':'')+fmtMin(x.mi)):(x.p>0?'+':'')+x.p}</div></div>`).join('')||'<div class="empty">Noch nichts gesammelt.</div>'}</div></section>`}
+ return h}
+
+function vKal(){const y=calM.getFullYear(),mo=calM.getMonth(),first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));let cells='';
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ymd(d),ev=evOn(s);cells+=`<button data-act="cal-day" data-d="${s}" class="${d.getMonth()!==mo?'out ':''}${s===today()?'tod':''}" aria-pressed="${s===calSel}">${d.getDate()}<span class="dots">${ev.slice(0,3).map(e=>`<i class="k-${esc(TYPES[e.type]?e.type:'termin')}"></i>`).join('')}</span></button>`}
+ const sel=evOn(calSel);
+ return `<section><h2><span>${first.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</span><span class="row" style="gap:6px"><button class="btn sec sm" data-act="cal-prev" aria-label="Vorheriger Monat">‹</button><button class="btn sec sm" data-act="cal-today">Heute</button><button class="btn sec sm" data-act="cal-next" aria-label="Nächster Monat">›</button></span></h2>
+ <div class="card"><div class="cal">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div><div class="row mut" style="gap:14px;margin-top:10px;flex-wrap:wrap">${Object.entries(TYPES).map(([k,l])=>`<span class="row" style="gap:6px"><i class="k-${k}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></i>${l}</span>`).join('')}</div></div>
+ <h2>${esc(fD(calSel,{weekday:'long',day:'numeric',month:'long'}))}${canAct()?'<button class="btn co sm" data-act="ev-new">+ Eintrag</button>':''}</h2>${sel.length?sel.map(e=>evRow(e,calSel)).join(''):'<div class="card empty">Nichts eingetragen.</div>'}
+ <h2>Aufs iPhone</h2><div class="card">${window.FAMILIE_OWN?`<p style="margin-top:0"><b>Kalender abonnieren (empfohlen):</b> Das iPhone holt sich neue Termine dann automatisch – kein erneuter Import nötig.</p><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="btn co" data-act="ics-sub" data-w="">Familie abonnieren</button>${me()?`<button class="btn sec" data-act="ics-sub" data-w="${esc(me().id)}">Nur meins abonnieren</button>`:""}</div><p class="note" style="margin-top:0">Danach unter Einstellungen → Apps → Kalender → Accounts → Abonnierte Kalender prüfen, dass „Erinnerungen entfernen“ ausgeschaltet ist.</p><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p>Oder einmalig als Datei:</p>`:""}<p style="margin-top:0">Lädt Termine, Geburtstage, Klassenarbeiten und Aufgaben mit Weckern in den Apple-Kalender – das iPhone erinnert dich dann selbst.</p><button class="btn" data-act="ics" ${dl?'':'disabled'}>Kalenderdatei erstellen</button>${dl?'':'<p class="note">In dieser Ansicht nicht verfügbar.</p>'}</div></section>`}
+
+function logExp(act,x,detail){return put('exphist',null,{at:Date.now(),by:active,act,title:x.kind==='settle'?'Ausgleich':(x.title||''),amount:+x.amount||0,detail:detail||''})}
+const shareTxt=x=>Object.entries(x.pcts||{}).map(([k,v])=>`${nm(k)} ${String(v).replace('.',',')} %`).join(', ');
+function diffExp(a,b){const o=[];if(a.title!==b.title)o.push(`Titel „${a.title}“ → „${b.title}“`);if(+a.amount!==+b.amount)o.push(`Betrag ${eur(a.amount)} → ${eur(b.amount)}`);if(a.date!==b.date)o.push(`Datum ${fD(a.date)} → ${fD(b.date)}`);if(a.payer!==b.payer)o.push(`bezahlt von ${nm(a.payer)} → ${nm(b.payer)}`);const sa=shareTxt(a),sb=shareTxt(b);if(sa!==sb)o.push(`Aufteilung ${sa||'alt'} → ${sb}`);if((a.note||'')!==(b.note||''))o.push('Notiz geändert');return o.join(' · ')||'ohne inhaltliche Änderung'}
+function histView(){if(!isParent())return'';const L=S.exphist.slice().sort((a,b)=>b.at-a.at).slice(0,100);
+ return `<details class="hist"><summary>Verlauf aller Änderungen (${S.exphist.length})</summary>${L.map(h=>`<div class="hrow"><div><b>${esc(h.act.charAt(0).toUpperCase()+h.act.slice(1))}:</b> ${esc(h.title)} · ${esc(eur(h.amount))}<div class="mut">${esc(new Date(h.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))} · von ${esc(nm(h.by))}${h.detail?' · '+esc(h.detail):''}</div></div>${isAdmin()&&canAct()?`<button class="btn ghost sm" data-act="hist-del" data-id="${esc(h.id)}">Löschen</button>`:''}</div>`).join('')||'<p class="mut">Noch keine Einträge.</p>'}<p class="note">Jede neue, geänderte oder gelöschte Ausgabe wird hier festgehalten. Nur der Admin kann Einträge im Verlauf löschen.</p></details>`}
+function vGeld(){if(role()==='guest')return'<div class="card empty">Für Gäste nicht sichtbar.</div>';const m=me(),P=isParent();
+ const inv=x=>x.payer===m.id||Object.keys(x.shares||{}).includes(m.id);
+ const st=settlements().filter(s=>P||s.from===m.id||s.to===m.id);
+ const who=s=>s.from===m.id?`Du schuldest ${esc(nm(s.to))}`:s.to===m.id?`${esc(nm(s.from))} schuldet dir`:`${esc(nm(s.from))} schuldet ${esc(nm(s.to))}`;
+ let h=`<section><h2>${P?'Kontostand':'Meine Auslagen'}${canAct()?'<button class="btn co sm" data-act="exp-new">+ Ausgabe</button>':''}</h2>`;
+ const pend=S.expenses.filter(x=>x.kind==='settle'&&x.status==='pending');
+ const toConfirm=pend.filter(x=>Object.keys(x.shares||{})[0]===m.id),waiting=pend.filter(x=>x.payer===m.id||(P&&Object.keys(x.shares||{})[0]!==m.id));
+ const nud=S.nudges.filter(n=>n.to===m.id&&!n.seen);
+ h+=nud.map(n=>`<div class="card nud row"><div class="grow"><h3>${esc(nm(n.from))} erinnert dich ans Bezahlen</h3><div class="mut">${esc(eur(n.amount))} · ${esc(new Date(n.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</div></div><button class="btn ghost sm" data-act="nud-ok" data-id="${esc(n.id)}">Gesehen</button></div>`).join('');
+ h+=toConfirm.map(x=>`<div class="card conf"><h3>${esc(nm(x.payer))} hat ${esc(eur(+x.amount))} an dich bezahlt</h3><div class="mut">bezahlt am ${esc(fD(x.paidOn||x.date,{day:'numeric',month:'long',year:'numeric'}))}${x.payNote?' · '+esc(x.payNote):''}</div><p class="note" style="margin:6px 0 0">Erst wenn du bestätigst, wird der Betrag verrechnet.</p>${canAct()?`<div class="rv" style="grid-template-columns:1fr 1fr"><button class="btn sm" data-act="conf-ok" data-id="${esc(x.id)}">Erhalten bestätigen</button><button class="btn ghost sm" data-act="conf-no" data-id="${esc(x.id)}">Nicht erhalten</button></div>`:''}</div>`).join('');
+ h+=waiting.map(x=>`<div class="card row wait"><div class="grow"><h3>${esc(eur(+x.amount))} von ${esc(nm(x.payer))} an ${esc(nm(Object.keys(x.shares||{})[0]))}</h3><div class="mut">Wartet auf Bestätigung · bezahlt am ${esc(fD(x.paidOn||x.date))}${x.payNote?' · '+esc(x.payNote):''}</div></div><span class="tag y">offen</span></div>`).join('');
+ h+=st.length?st.map(s=>{const pendFor=pend.some(x=>x.payer===s.from&&Object.keys(x.shares||{})[0]===s.to);let b='';
+  if(canAct()){if(s.from===m.id)b=pendFor?'<span class="tag y">Wartet auf Bestätigung</span>':`<button class="btn" data-act="pay" data-f="${esc(s.from)}" data-t="${esc(s.to)}" data-a="${s.a.toFixed(2)}">Ich habe bezahlt</button>`;
+   else if(s.to===m.id)b=`<button class="btn" data-act="recv" data-f="${esc(s.from)}" data-t="${esc(s.to)}" data-a="${s.a.toFixed(2)}">Geld erhalten</button><button class="btn sec" data-act="nudge" data-f="${esc(s.from)}" data-t="${esc(s.to)}" data-a="${s.a.toFixed(2)}">Anstupsen</button>${waBtn(s.from,`Hallo ${nm(s.from)}, kleine Erinnerung aus unserer Familien-App: Es sind noch ${eur(s.a)} an ${nm(s.to)} offen. Danke! 🙂`,'WhatsApp','btn wa')}`;
+   else if(isAdmin())b=`<button class="btn sec" data-act="recv" data-f="${esc(s.from)}" data-t="${esc(s.to)}" data-a="${s.a.toFixed(2)}">Als erhalten eintragen</button>`}
+  return `<div class="hero plain debt"><div><div class="mut">${who(s)}</div><div class="big">${esc(eur(s.a))}</div></div>${b?`<div class="dbtn">${b}</div>`:''}</div>`}).join(''):`<div class="hero plain" style="grid-template-columns:1fr"><div><div class="mut">Alles ausgeglichen</div><div class="big">${esc(eur(0))}</div></div></div>`;
+ if(!P)h+='<p class="note">Hast du etwas ausgelegt? Trag es mit „+ Ausgabe“ ein und wähle, wer es bezahlen soll. Ändern oder löschen können nur Eltern.</p>';
+ const mine=S.expenses.filter(x=>P||inv(x));
+ const mo=today().slice(0,7),sum=mine.filter(x=>x.kind!=='settle'&&(x.date||'').startsWith(mo)).reduce((a,x)=>a+(+x.amount||0),0);
+ h+=`<h2>Ausgaben <span class="mut">diesen Monat ${esc(eur(sum))}</span></h2>`;
+ const list=mine.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0)).slice(0,80);
+ h+=list.length?list.map(x=>{const amt=+x.amount||0,sh=Object.entries(x.shares||{}).filter(([,v])=>+v>0).map(([k,v])=>`${esc(nm(k))} ${x.pcts&&x.pcts[k]!=null?esc(String(x.pcts[k]).replace('.',','))+' %':esc(eur(v))}`).join(', ');
+  const btn=canAct()&&P?(x.kind==='settle'?`<button class="btn ghost sm" data-act="exp-del" data-id="${esc(x.id)}">Löschen</button>`:`<button class="btn ghost sm" data-act="exp-edit" data-id="${esc(x.id)}">Ändern</button>`):'';
+  const st2=x.kind==='settle'?(x.status==='pending'?' · <b>wartet auf Bestätigung</b>':x.status==='no'?' · <b style="color:#e2453c">nicht erhalten</b>'+(x.confirmNote?' („'+esc(x.confirmNote)+'“)':''):x.confirmedOn?' · erhalten am '+esc(fD(x.confirmedOn))+(x.confirmNote?' („'+esc(x.confirmNote)+'“)':''):''):'';
+  return `<div class="card row${x.kind==='settle'&&x.status==='no'?' rej':''}"><span class="cbadge">${x.kind==='settle'?'<svg class="cico" viewBox="0 0 24 24"><path d="M4 12h13M13 6l6 6-6 6"/></svg>':catIco(x.cat)}</span><div class="grow"><h3>${x.kind==='settle'?'Ausgleich':esc(x.title)}</h3><div class="mut">${esc(fD(x.date||today()))} · bezahlt von ${esc(nm(x.payer))}${x.kind==='settle'?' an '+esc(nm(Object.keys(x.shares||{})[0]))+(x.payNote?' · '+esc(x.payNote):'')+st2:`${x.cat?' · '+esc(CATOLD[x.cat]||x.cat):''}${x.kid?' · für '+esc(nm(x.kid)):''}${sh?' · trägt: '+sh:''}`}${x.note?' · '+esc(x.note):''}${x.by&&x.by!==x.payer?' · eingetragen von '+esc(nm(x.by)):''}</div></div><div class="xr"><div class="num">${esc(eur(amt))}</div>${btn}</div></div>`}).join(''):'<div class="card empty">Noch keine Ausgaben eingetragen.</div>';
+ return h+histView()+'</section>'}
+
+function vAdmin(){if(!isAdmin())return'<div class="card empty">Nur der Admin kann hier etwas ändern.</div>';
+ const rep=t=>t.repeat==='daily'?'täglich':t.repeat==='weekly'?(t.weekdays||[]).map(w=>WD[w]).join(', '):t.due?'einmal bis '+fD(t.due):'einmal';
+ return `<section><h2>Familie<button class="btn co sm" data-act="m-edit">+ Person</button></h2>${S.members.map(m=>`<div class="card row">${av(m)}<div class="grow"><h3>${esc(m.name)}</h3><div class="mut">${esc(ROLES[m.role]||m.role)}${m.pin?' · mit PIN':''}${m.birthday?' · Geb. '+esc(fD(m.birthday,{day:'numeric',month:'long'})):''}</div></div><button class="btn ghost sm" data-act="prof" data-id="${esc(m.id)}">Aussehen</button><button class="btn ghost sm" data-act="m-edit" data-id="${esc(m.id)}">Ändern</button></div>`).join('')}</section>
+ <section><h2>Aufgaben<button class="btn co sm" data-act="t-edit">+ Aufgabe</button></h2>${S.tasks.map(t=>`<div class="card row" style="${t.active===false?'opacity:.5':''}"><div class="mag">${+t.points||0}<small>Pkt</small></div><div class="grow"><h3>${esc(t.title)}</h3><div class="mut">${esc(nm(t.assignee))} · ${esc(rep(t))}${t.time?' · '+esc(t.time):''}${t.approval===false?' · ohne Prüfung':''}</div></div><button class="btn ghost sm" data-act="t-edit" data-id="${esc(t.id)}">Ändern</button></div>`).join('')||'<div class="card empty">Noch keine Aufgaben.</div>'}</section>
+ <section><h2>Belohnungen<button class="btn co sm" data-act="r-edit">+ Belohnung</button></h2>${S.rewards.map(r=>`<div class="card row"><div class="mag">${+r.cost||0}<small>Pkt</small></div><div class="grow"><h3>${esc(r.title)}</h3><div class="mut">${esc(rewardTxt(r))}</div></div><button class="btn ghost sm" data-act="r-edit" data-id="${esc(r.id)}">Ändern</button></div>`).join('')||'<div class="card empty">Noch keine Belohnungen.</div>'}</section>
+ <section><h2>Punkte & Einstellungen</h2><div class="card row" style="flex-wrap:wrap"><button class="btn sec" data-act="bonus">Bonus oder Abzug</button><button class="btn sec" data-act="cfg">Familienname</button></div><p class="note">Die PINs schützen vor dem Durchklicken der Kinder, sind aber kein Bankschutz.</p></section>`}
+
+function setTheme(t){const r=document.documentElement.style;r.setProperty('--co',t.a);r.setProperty('--co2',t.b);r.setProperty('--coD',`light-dark(${t.a},${t.b})`)}
+function render(){const m=me();setTheme(themeOf(m));applyBg(m);$('#composer').hidden=true;document.body.classList.remove('chat');$('#fam').textContent=cfg.name||'Unsere Familie';
+ $('#sub').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+ const chip=$('#meChip');if(m){chip.hidden=false;chip.innerHTML=av(m)+`<span>${esc(m.name)}</span>`}else chip.hidden=true;
+ if(!db){$('#app').innerHTML=`<div class="card empty" style="margin-top:30px">${window.FAMILIE_SETUP_MISSING?'Die App ist noch nicht mit eurer Datenbank verbunden. Bitte die Datei <b>config.js</b> ausfüllen (siehe Anleitung).':'Die Datenbank ist gerade nicht erreichbar. Bitte Internetverbindung prüfen.'}</div>`;$('#nav').innerHTML='';return}
+ if(!ready){return}
+ if(!S.members.length){$('#nav').innerHTML='';return setup()}
+ if(!m){$('#nav').innerHTML='';$('#app').innerHTML=`<h2>Wer bist du?</h2><div class="who">${S.members.map(x=>`<button data-act="pick" data-id="${esc(x.id)}">${av(x)}${esc(x.name)}<span class="mut">${esc(ROLES[x.role])}</span></button>`).join('')}</div>`;return}
+ const vis=TABS.filter(t=>(t[0]!=='geld'||role()!=='guest')&&(t[0]!=='admin'||isAdmin()));if(!vis.some(t=>t[0]===tab)&&tab!=='kontakte')tab='heute';
+ if(tab==='chat')markSeen();const un=unread();$('#nav').innerHTML=vis.map(t=>`<button data-act="tab" data-t="${t[0]}" ${t[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24">${t[2]}</svg>${t[0]==='chat'&&un?`<span class="nb">${un>99?'99+':un}</span>`:''}${t[1]}</button>`).join('');
+ const v={kontakte:vKontakte,heute:vHeute,chat:vChat,kalender:vKal,punkte:vPunkte,geld:vGeld,admin:vAdmin}[tab];const isChat=tab==='chat',nearB=innerHeight+scrollY>=document.documentElement.scrollHeight-160;document.body.classList.toggle('chat',isChat);$('#composer').hidden=!isChat||!canAct();if(isChat)markSeen();
+ $('#app').innerHTML=(readOnly?'<div class="card" style="margin-top:20px">Nur Lesen: Speichern ist gerade nicht möglich. Bitte abmelden und neu anmelden.</div>':'')+v();if(tab==='kontakte')applyKFilter();if(window.hydrateMedia)hydrateMedia();try{if('setAppBadge' in navigator){un?navigator.setAppBadge(un):navigator.clearAppBadge()}}catch(e){}playNotify();if(isChat&&(nearB||chatJump)){chatJump=false;requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight))}}
+
+/* ---------- Dialoge ---------- */
+function openSheet(html,bind){$('#sheet').innerHTML=html;$('#dlg').classList.add('on');bind&&bind($('#sheet'));const f=$('#sheet').querySelector('input:not([type=hidden]),select');f&&f.focus()}
+function close(){const was=$('#dlg').classList.contains('on');$('#dlg').classList.remove('on');$('#sheet').innerHTML='';if(was&&ready)render()}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+function form(title,body,onSave,onDel){openSheet(`<form><h2>${esc(title)}</h2>${body}<div class="acts">${onDel?'<button type="button" class="btn ghost" data-x="del">Löschen</button>':''}<button type="button" class="btn ghost" data-x="cancel">Abbrechen</button><button class="btn">Speichern</button></div></form>`,s=>{const f=s.querySelector('form');
+ f.addEventListener('submit',async e=>{e.preventDefault();const ok=await onSave(new FormData(f),f);if(ok!==false)close()});
+ s.querySelector('[data-x=cancel]').onclick=close;const d=s.querySelector('[data-x=del]');if(d)d.onclick=async()=>{if(d.dataset.sure){await onDel();close()}else{d.dataset.sure=1;d.textContent='Wirklich löschen?'}}})}
+const opt=(v,l,sel)=>`<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(l)}</option>`;
+const fld=(l,n,v='',t='text',x='')=>`<label for="f-${n}">${l}</label><input id="f-${n}" name="${n}" type="${t}" value="${esc(v)}" ${x}>`;
+
+function pinAsk(m,cb){let p='';const draw=s=>{s.querySelector('.pins').textContent='●'.repeat(p.length)+'○'.repeat(4-p.length)};
+ openSheet(`<h2>PIN für ${esc(m.name)}</h2><div class="pins"></div><div class="pin">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><div class="acts"><button class="btn ghost" type="button" data-x="c">Abbrechen</button></div>`,s=>{draw(s);s.querySelector('[data-x=c]').onclick=close;
+ s.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')p=p.slice(0,-1);else if(p.length<4)p+=k;draw(s);if(p.length===4){if(p===String(m.pin)){close();cb()}else{p='';draw(s);toast('Falsche PIN')}}})})}
+function setActive(id){active=id;try{localStorage.setItem('fam.me',id)}catch(e){}if(window.familiePush)familiePush.follow(id);render()}
+function pick(id){const m=mem(id);if(!m)return;if(m.pin)pinAsk(m,()=>setActive(id));else setActive(id)}
+
+function setup(){$('#app').innerHTML=`<div class="card" style="margin-top:20px"><h2 style="margin-top:0">Willkommen! Richte eure Familien-App ein</h2><p>Du wirst der Admin. Nur der Admin legt Personen, Aufgaben, Punkte und Belohnungen fest. Eine Schritt-für-Schritt-Anleitung findest du jederzeit oben über das <b>?</b>.</p><form id="su">${fld('Familienname','fam','Familie Forquignon')}${fld('Dein Name','name','Papa')}${fld('Dein Geburtstag (optional)','bd','','date')}${fld('Admin-PIN (4 Ziffern)','pin','','text','inputmode="numeric" pattern="[0-9]{4}" required maxlength="4"')}<div class="acts"><button class="btn co">Los geht’s</button></div></form></div>`;
+ $('#su').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const ref=db.collection('members').doc();
+  if(await run(db.doc('config/main').set({name:String(f.get('fam')).trim()||'Unsere Familie'}))&&await run(ref.set({name:String(f.get('name')).trim()||'Admin',role:'admin',pin:String(f.get('pin')),birthday:f.get('bd')||'',theme:'tomate'})))setActive(ref.id)})}
+
+function memberForm(id){const m=mem(id)||{role:'kid',color:THEMES[(S.members.length)%THEMES.length].id};
+ form(id?'Person ändern':'Neue Person',`${fld('Name','name',m.name||'','text','required')}<label for="f-role">Rolle</label><select id="f-role" name="role">${Object.entries(ROLES).map(([k,l])=>opt(k,l,m.role)).join('')}</select><p class="note">Admin: alles · Elternteil: prüft Aufgaben, Kalender, Geld · Kind: erledigt Aufgaben, löst Punkte ein · Gast: nur ansehen</p>${fld('Geburtstag','bd',m.birthday||'','date')}${fld('PIN (4 Ziffern, leer = keine)','pin',m.pin||'','text','inputmode="numeric" pattern="[0-9]{4}" maxlength="4"')}${fld('WhatsApp-Nummer (optional)','wa',m.wa||'','tel','placeholder="z. B. 0170 1234567" autocomplete="tel"')}<p class="note">Farbe und Bild stellt jeder selbst unter „Mein Profil“ ein (oder du über „Aussehen“).</p>`,
+ async f=>{const d={name:String(f.get('name')).trim(),role:f.get('role'),birthday:f.get('bd')||'',pin:String(f.get('pin')||''),wa:String(f.get('wa')||'').trim(),...(id?{}:{theme:m.color})};
+  if(m.role==='admin'&&d.role!=='admin'&&S.members.filter(x=>x.role==='admin').length<2){toast('Es muss mindestens einen Admin geben.');return false}
+  if(d.role==='admin'&&!d.pin){toast('Ein Admin braucht eine PIN.');return false}
+  if(id){const{id:_,...old}=m;Object.assign(old,d);return put('members',id,old)}return put('members',null,d)},id&&id!==active?()=>del('members',id):null)}
+
+function taskForm(id){const t=S.tasks.find(x=>x.id===id)||{points:10,assignee:'all',repeat:'weekly',weekdays:[],approval:true};
+ form(id?'Aufgabe ändern':'Neue Aufgabe',`${fld('Was ist zu tun?','title',t.title||'','text','required placeholder="z. B. Zimmer aufräumen"')}<div class="two"><div>${fld('Punkte','pts',t.points,'number','min="-100" max="1000" required')}</div><div><label for="f-as">Für wen?</label><select id="f-as" name="as">${opt('all','Alle (wer zuerst)',t.assignee)}${S.members.filter(m=>m.role!=='guest').map(m=>opt(m.id,m.name,t.assignee)).join('')}</select></div></div>
+ <label for="f-rep">Wie oft?</label><select id="f-rep" name="rep">${opt('daily','Jeden Tag',t.repeat)}${opt('weekly','An bestimmten Wochentagen',t.repeat)}${opt('once','Einmalig',t.repeat)}</select>
+ <label>Wochentage</label><div class="wds">${[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" name="wd" value="${w}" ${(t.weekdays||[]).includes(w)?'checked':''}>${WD[w]}</label>`).join('')}</div>
+ ${fld('Fällig am (nur bei einmalig)','due',t.due||'','date')}
+ <label>Erinnerung</label><div class="bears" style="padding:10px 12px"><div class="two"><div>${fld('Erinnern ab','time',t.time||'','time')}</div><div><label for="f-ev">Wiederholen</label><select id="f-ev" name="every">${Object.entries(EVERY).map(([k,l])=>opt(k,l,t.every||'')).join('')}</select></div></div>${fld('Spätestens bis (bei 30 Min / Stunden)','until',t.until||'20:00','time')}<p class="note" style="margin:8px 0 0">Ohne Uhrzeit gibt es keine Erinnerung. Erinnert wird, bis die Aufgabe abgehakt ist.</p></div>
+ <label class="ck"><input type="checkbox" name="photo" ${t.photo?'checked':''}>Foto als Beweis nötig (z. B. aufgeräumtes Zimmer)</label>
+ <label class="ck"><input type="checkbox" name="appr" ${t.approval!==false?'checked':''}>Eltern müssen bestätigen</label><label class="ck"><input type="checkbox" name="act" ${t.active!==false?'checked':''}>Aktiv</label>`,
+ async f=>{const wd=f.getAll('wd').map(Number);if(f.get('rep')==='weekly'&&!wd.length){toast('Bitte mindestens einen Wochentag wählen.');return false}
+  return put('tasks',id,{title:String(f.get('title')).trim(),points:+f.get('pts')||0,assignee:f.get('as'),repeat:f.get('rep'),weekdays:wd,due:f.get('due')||'',time:f.get('time')||'',every:f.get('every')||'',until:f.get('until')||'20:00',photo:!!f.get('photo'),approval:!!f.get('appr'),active:!!f.get('act')})},id?()=>del('tasks',id):null)}
+
+function rewardForm(id){const r=S.rewards.find(x=>x.id===id)||{kind:'time',cost:50,value:30};
+ form(id?'Belohnung ändern':'Neue Belohnung',`${fld('Name','title',r.title||'','text','required placeholder="z. B. 30 Minuten Konsole"')}<div class="two"><div>${fld('Kostet Punkte','cost',r.cost,'number','min="1" required')}</div><div><label for="f-kind">Art</label><select id="f-kind" name="kind">${opt('time','Spielzeit (Min)',r.kind)}${opt('money','Geld (€)',r.kind)}${opt('other','Sonstiges',r.kind)}</select></div></div>${fld('Wert (Minuten oder Euro)','val',r.value??'','number','step="0.5" min="0"')}`,
+ f=>put('rewards',id,{title:String(f.get('title')).trim(),cost:+f.get('cost')||1,kind:f.get('kind'),value:+f.get('val')||0}),id?()=>del('rewards',id):null)}
+
+function eventForm(id){const e=S.events.find(x=>x.id===id)||{type:'termin',date:calSel};let shots=(e.thumbs||[]).map(x=>({s:x.s,t:x.t})),fresh=[],drop=[];
+ form(id?'Eintrag ändern':'Neuer Eintrag',`<label for="f-type">Art</label><select id="f-type" name="type">${Object.entries(TYPES).map(([k,l])=>opt(k,l,e.type)).join('')}</select>${fld('Titel','title',e.title||'','text','required placeholder="z. B. Mathe-Arbeit, Zahnarzt"')}<div class="two"><div>${fld('Datum','date',e.date,'date','required')}</div><div>${fld('Uhrzeit (optional)','time',e.time||'','time')}</div></div><label for="f-who">Wer?</label><select id="f-who" name="who">${opt('','Ganze Familie',e.memberId)}${S.members.map(m=>opt(m.id,m.name,e.memberId)).join('')}</select>${fld('Notiz','note',e.note||'')}<label>Fotos (bis 3)</label><div class="ups" id="ups"></div><label class="btn sec up" for="evf">Foto hinzufügen</label><input class="vh" type="file" id="evf" accept="image/*" multiple><p class="note">Geburtstage wiederholen sich jedes Jahr automatisch.</p>`,
+ async f=>{const eid=id||db.collection('events').doc().id;
+  for(const sl of drop)if(!await del('evimg',eid+'_'+sl))return false;
+  for(const x of fresh){if(!await put('evimg',eid+'_'+x.s,{img:x.full}))return false}
+  return put('events',eid,{type:f.get('type'),title:String(f.get('title')).trim(),date:f.get('date'),time:f.get('time')||'',memberId:f.get('who')||'',note:String(f.get('note')||'').trim(),yearly:f.get('type')==='geburtstag',by:e.by||active,thumbs:shots.map(x=>({s:x.s,t:x.t}))})},
+ id&&canAct()?async()=>{for(const x of shots.concat(drop.map(s=>({s}))))await del('evimg',id+'_'+x.s);return del('events',id)}:null);
+ const sh=$('#sheet'),box=sh.querySelector('#ups');
+ const draw=()=>{box.innerHTML=shots.map((x,i)=>`<div><img src="${IMGRE.test(x.t)?x.t:''}" alt=""><button type="button" data-rm="${i}" aria-label="Foto entfernen">×</button></div>`).join('');box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const x=shots.splice(+b.dataset.rm,1)[0];if(!x.full)drop.push(x.s);else fresh=fresh.filter(y=>y!==x);draw()});sh.querySelector('label[for=evf]').style.display=shots.length>=3?'none':''};
+ sh.querySelector('#evf').onchange=async ev=>{for(const file of [...ev.target.files]){if(shots.length>=3)break;try{const[full,t]=await pics(file);const used=shots.map(x=>x.s).concat(drop);let s=0;while(used.includes(s))s++;if(s>5)break;const x={s,t,full};shots.push(x);fresh.push(x);draw()}catch(_){toast('Ein Bild konnte nicht gelesen werden.')}}ev.target.value=''};
+ draw()}
+
+function expenseForm(id){const x=id?S.expenses.find(e=>e.id===id):null,m=me();if(id&&(!x||!isParent()))return;
+ const ppl=S.members.filter(p=>p.role!=='guest'),ps=parents();let pc={};
+ if(x){if(x.pcts)pc={...x.pcts};else for(const[k,v]of Object.entries(x.shares||{}))pc[k]=x.amount?Math.round(v/x.amount*1000)/10:0}
+ else{const base=ps.length?ps:[m];base.forEach(p=>pc[p.id]=Math.round(1000/base.length)/10)}
+ form(id?'Ausgabe ändern':'Neue Ausgabe',`${fld('Wofür?','title',x?.title||'','text','required placeholder="z. B. Winterjacke Fabio"')}<div class="two"><div>${fld('Betrag in €','amt',x?x.amount:'','number','step="0.01" min="0.01" required inputmode="decimal"')}</div><div>${fld('Datum','date',x?.date||today(),'date','required')}</div></div>
+ <label for="f-payer">Bezahlt / ausgelegt von</label><select id="f-payer" name="payer">${ppl.map(p=>opt(p.id,p.name,x?.payer||m.id)).join('')}</select>
+ <label>Wer trägt die Kosten?</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button type="button" class="btn sec sm" data-q="eq">Gleich verteilen</button>${ps.length>1?'<button type="button" class="btn sec sm" data-q="par">Nur Eltern</button>':''}</div>
+ <div class="bears">${ppl.map(p=>`<div class="br"><label class="ck"><input type="checkbox" name="b" value="${esc(p.id)}" ${pc[p.id]>0?'checked':''}>${av(p)}<span>${esc(p.name)}</span></label><input type="number" name="p_${esc(p.id)}" value="${pc[p.id]>0?pc[p.id]:''}" min="0" max="100" step="0.1" inputmode="decimal" aria-label="Prozent ${esc(p.name)}"><span class="mut">%</span></div>`).join('')}</div><div class="note" id="sumx"></div>
+ <label>Grund der Zahlung <span class="mut">(bitte antippen)</span></label><div class="cats">${CATI.map(([c,ic])=>`<label><input type="radio" name="cat" value="${esc(c)}" ${(CATOLD[x?.cat]||x?.cat)===c?'checked':''}><svg class="cico" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${esc(c)}</span></label>`).join('')}</div>
+ <label for="f-kid">Für wen gekauft?</label><select id="f-kid" name="kid">${opt('','–',x?.kid||'')}${ppl.map(k=>opt(k.id,k.name,x?.kid||'')).join('')}</select>${fld('Notiz','note',x?.note||'')}`,
+ async f=>{const amt=Math.round(+f.get('amt')*100)/100,payer=f.get('payer'),ids=f.getAll('b'),pcts={};let tot=0;
+  ids.forEach(k=>{const v=Math.round((+String(f.get('p_'+k)).replace(',','.')||0)*10)/10;if(v>0){pcts[k]=v;tot+=v}});
+  if(!f.get('cat')){toast('Bitte einen Grund der Zahlung antippen, z. B. Kleidung oder Schule.');return false}
+  if(!Object.keys(pcts).length){toast('Bitte mindestens eine Person wählen, die die Kosten trägt.');return false}
+  if(Math.abs(tot-100)>0.05){toast(`Die Prozente ergeben ${String(Math.round(tot*10)/10).replace('.',',')} % – es müssen 100 % sein.`);return false}
+  const shares={};let sum=0,big=null;for(const[k,v]of Object.entries(pcts)){shares[k]=Math.round(amt*v)/100;sum+=shares[k];if(!big||v>pcts[big])big=k}
+  shares[big]=Math.round((shares[big]+amt-sum)*100)/100;
+  const d={kind:'exp',title:String(f.get('title')).trim(),amount:amt,date:f.get('date'),payer,shares,pcts,cat:f.get('cat'),kid:f.get('kid')||'',note:String(f.get('note')||'').trim(),by:x?.by||m.id,at:x?.at||Date.now()};
+  if(x)d.editedBy=m.id;const ok=await put('expenses',id||null,d);if(ok)await logExp(x?'geändert':'neu',d,x?diffExp(x,d):'bezahlt von '+nm(payer)+' · trägt: '+shareTxt(d));return ok},id?async()=>{if(await del('expenses',id))await logExp('gelöscht',x,'bezahlt von '+nm(x.payer)+(x.pcts?' · trägt: '+shareTxt(x):''))}:null);
+ const sh=$('#sheet'),boxes=[...sh.querySelectorAll('[name=b]')],inp=k=>sh.querySelector(`[name="p_${CSS.escape(k)}"]`);
+ const upd=()=>{const amt=+sh.querySelector('[name=amt]').value||0;let t=0,parts=[];boxes.forEach(b=>{const v=b.checked?(+String(inp(b.value).value).replace(',','.')||0):0;inp(b.value).disabled=!b.checked;if(v>0){t+=v;parts.push(`${nm(b.value)} ${eur(amt*v/100)}`)}});
+  const ok=Math.abs(t-100)<=0.05,e=sh.querySelector('#sumx');e.textContent=`Summe ${String(Math.round(t*10)/10).replace('.',',')} %${ok?'':' – muss 100 % sein'}${amt&&parts.length?' · '+parts.join(' · '):''}`;e.style.color=ok?'':'var(--coD)'};
+ const spread=()=>{const on=boxes.filter(b=>b.checked);boxes.forEach(b=>inp(b.value).value='');on.forEach((b,i)=>{inp(b.value).value=i===on.length-1?Math.round((100-Math.round(1000/on.length)/10*(on.length-1))*10)/10:Math.round(1000/on.length)/10});upd()};
+ boxes.forEach(b=>b.addEventListener('change',spread));sh.querySelectorAll('[name^=p_],[name=amt]').forEach(i=>i.addEventListener('input',upd));
+ sh.querySelector('[data-q=eq]').onclick=spread;const qp=sh.querySelector('[data-q=par]');if(qp)qp.onclick=()=>{boxes.forEach(b=>b.checked=ps.some(p=>p.id===b.value));spread()};
+ upd()}
+
+
+
+const BGS=[{id:'punkte',n:'Punkte'},{id:'aurora',n:'Aurora',glass:1},{id:'wellen',n:'Wellen',glass:1},{id:'konfetti',n:'Konfetti',glass:1},{id:'verlauf',n:'Verlauf',glass:1,dark:1},{id:'weltall',n:'Weltall',glass:1,dark:1},{id:'schlicht',n:'Schlicht'}];
+const WAVES='<svg class="waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true"><path style="fill:var(--co);fill-opacity:.22" d="M0,200C180,150,360,140,540,170C720,200,900,250,1080,240C1260,230,1350,190,1440,170L1440,320L0,320Z"/><path style="fill:var(--co2);fill-opacity:.28" d="M0,250C200,220,400,215,620,235C840,255,1060,290,1260,280C1350,275,1400,265,1440,258L1440,320L0,320Z"/><path style="fill:var(--bl);fill-opacity:.16" d="M0,290C240,270,480,275,720,290C960,305,1200,300,1440,285L1440,320L0,320Z"/></svg>';
+function applyBg(m,img){const l=$('#bgl');let id=m?.bg||'punkte';const src=img??S.bgs.find(b=>b.id===m?.id)?.img;
+ if(id==='foto'&&!(src&&IMGRE.test(src)))id='punkte';const b=BGS.find(x=>x.id===id)||{id:'foto',glass:1,dark:1};
+ l.className='bg-'+id;l.style.backgroundImage=id==='foto'?`url("${src}")`:'';l.innerHTML=id==='wellen'?WAVES:'';
+ document.body.classList.toggle('glass',!!b.glass);document.body.classList.toggle('bgdark',!!b.dark)}
+function resizeBg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>190000&&q>.3){q-=.08;d=c.toDataURL('image/jpeg',q)}if(d.length>190000){const c2=document.createElement('canvas');c2.width=Math.round(c.width*.7);c2.height=Math.round(c.height*.7);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);d=c2.toDataURL('image/jpeg',.6)}res(d)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function imgData(file,max,limit){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),d='';for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.8;d=c.toDataURL('image/jpeg',q);while(d.length>limit&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length<=limit)break;k*=.75}URL.revokeObjectURL(u);res(d)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+const pics=file=>Promise.all([imgData(file,1100,185000),imgData(file,220,14000)]);
+function viewImg(path){openSheet('<h2>Foto</h2><div class="viewer">Foto wird geladen …</div><div class="acts"><button class="btn" data-act="x">Schließen</button></div>');
+ db.doc(path).get().then(d=>{const v=$('#sheet .viewer');if(!v)return;const src=d.exists?d.data().img:'';if(src&&IMGRE.test(src))v.innerHTML=`<img src="${src}" alt="Foto">`;else v.textContent='Foto nicht mehr vorhanden.'}).catch(()=>{const v=$('#sheet .viewer');if(v)v.textContent='Foto konnte nicht geladen werden.'})}
+const thumbBtn=(t,path)=>t&&IMGRE.test(t)?`<button type="button" data-act="img-view" data-p="${esc(path)}" aria-label="Foto ansehen"><img src="${t}" alt=""></button>`:'';
+function tickTask(t){const m=me(),mid=t.assignee==='all'?m.id:t.assignee,auto=isParent()||t.approval===false;let full='',th='';
+ const save=async()=>{const ref=db.collection('done').doc();if(full&&!await put('proofs',ref.id,{img:full}))return false;
+  if(!await run(ref.set({taskId:t.id,title:t.title,memberId:mid,period:period(t,today()),day:today(),points:+t.points||0,status:auto?'ok':'pending',at:Date.now(),thumb:th||'',hasPhoto:!!full})))return false;
+  toast(auto?`+${+t.points||0} Punkte!`:'Super! Wartet jetzt auf das OK der Eltern.');return true};
+ if(!t.photo){save();return}
+ openSheet(`<h2>${esc(t.title)}</h2><p>Mach ein Foto als Beweis, zum Beispiel vom aufgeräumten Zimmer. Die Eltern sehen es und bestätigen dann.</p><label class="camz" for="cam"><span class="big" style="font-size:40px">+</span><b>Foto machen oder auswählen</b></label><input class="vh" type="file" id="cam" accept="image/*" capture="environment"><div class="acts"><button class="btn ghost" type="button" data-x="c">Abbrechen</button><button class="btn" type="button" data-x="s" disabled>Erledigt melden</button></div>`,s=>{
+  s.querySelector('[data-x=c]').onclick=close;const go=s.querySelector('[data-x=s]');
+  s.querySelector('#cam').onchange=async e=>{const f=e.target.files[0];if(!f)return;s.querySelector('.camz').innerHTML='Foto wird vorbereitet …';try{[full,th]=await pics(f);s.querySelector('.camz').innerHTML=`<img src="${full}" alt="Dein Foto"><span class="mut">Anderes Foto? Hier tippen.</span>`;go.disabled=false}catch(_){s.querySelector('.camz').textContent='Dieses Bild konnte nicht gelesen werden. Nochmal versuchen.'}};
+  go.onclick=async()=>{go.disabled=true;go.textContent='Wird gesendet …';if(await save())close();else{go.disabled=false;go.textContent='Erledigt melden'}}})}
+function resize(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const z=256,c=document.createElement('canvas');c.width=c.height=z;const k=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,(im.naturalWidth-k)/2,(im.naturalHeight-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+async function ownBox(el,m){if(!el)return;const P=window.familiePush;let st='unsupported';try{st=await P.status()}catch(e){}
+ const bot=(window.FAMILIE_CONFIG||{}).telegramBot||'';
+ el.innerHTML=`<label>Benachrichtigungen auf diesem Gerät</label><div class="card" style="margin:0">${st==='on'?'<p style="margin:0 0 8px">✅ An – dieses Gerät bekommt Nachrichten für <b>'+esc(m.name)+'</b>.</p><button type="button" class="btn ghost sm" data-act="push-off">Ausschalten</button>':st==='denied'?'<p style="margin:0">Benachrichtigungen sind in den iPhone-Einstellungen blockiert. Einstellungen → Mitteilungen → Familie → erlauben.</p>':P.needsHomeScreen()?'<p style="margin:0">Auf dem iPhone gehen Benachrichtigungen nur, wenn die App <b>vom Home-Bildschirm</b> geöffnet wird: In Safari auf Teilen → „Zum Home-Bildschirm“, dann von dort öffnen und hier einschalten.</p>':st==='unsupported'?'<p style="margin:0">Dieses Gerät unterstützt keine Benachrichtigungen.</p>':'<p style="margin:0 0 8px">Erinnerungen, Chat und Spielzeit direkt aufs Handy – auch wenn die App zu ist.</p><button type="button" class="btn co" data-act="push-on">Benachrichtigungen einschalten</button>'}</div>
+ ${bot?`<label>Telegram</label><div class="card" style="margin:0">${m.tgChatId?'<p style="margin:0 0 8px">✅ Verbunden – Erinnerungen kommen auch per Telegram.</p><button type="button" class="btn ghost sm" data-act="tg-off">Trennen</button>':'<p style="margin:0 0 8px">Erinnerungen zusätzlich per Telegram bekommen.</p><button type="button" class="btn tg" data-act="tg-link">Telegram verbinden</button>'}</div>`:''}
+ <div class="acts" style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="logout">Auf diesem Gerät abmelden</button></div>`}
+async function tgLink(){const bot=(window.FAMILIE_CONFIG||{}).telegramBot||'';const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+ if(!await put('tglink',code,{member:active,at:Date.now()}))return;
+ openSheet(`<h2>Telegram verbinden</h2><p>Tippe auf den Knopf – Telegram öffnet sich, dann auf <b>Starten</b> tippen. Fertig.</p><a class="btn tg" style="width:100%" href="https://t.me/${esc(bot)}?start=${code}" target="_blank" rel="noopener">${TG_ICO}In Telegram öffnen</a><p class="note">Oder schicke dem Bot <b>@${esc(bot)}</b> diesen Code: <b style="font-size:20px;letter-spacing:3px">${code}</b> (30 Minuten gültig)</p><div class="acts"><button class="btn ghost" data-act="x">Schließen</button></div>`)}
+function profileForm(id){const m=mem(id);if(!m||!(id===active||isAdmin())||!canAct())return;let th=themeOf(m).id,sel=m.avatar||'',img=S.avatars.find(a=>a.id===id)?.img||'',newImg=false,bg=m.bg||'punkte',bgImg=S.bgs.find(b=>b.id===id)?.img||'',newBg=false;
+ const draw=s=>{const t=THEMES.find(x=>x.id===th);if(id===active){setTheme(t);applyBg({...m,bg},bg==='foto'?bgImg:undefined)}s.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===bg));const fb=s.querySelector('[data-bg=foto]');fb.hidden=!bgImg;fb.style.backgroundImage=bgImg&&IMGRE.test(bgImg)?`url("${bgImg}")`:'';s.style.setProperty('--pa',t.a);s.style.setProperty('--pb',t.b);s.querySelector('#pv').innerHTML=av({...m,theme:th,avatar:sel},'',sel==='img'?img:undefined);
+  s.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===th));s.querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===sel));
+  const ib=s.querySelector('[data-av=img]');ib.hidden=!img;ib.innerHTML=img&&IMGRE.test(img)?`<img src="${img}" alt="">`:''};
+ openSheet(`<h2>${id===active?'Mein Profil':'Aussehen: '+esc(m.name)}</h2><div class="pv" id="pv"></div><label>Farbe der App</label><div class="sw">${THEMES.map(t=>`<button type="button" data-th="${t.id}" style="background:linear-gradient(135deg,${t.a},${t.b})">${t.n}</button>`).join('')}</div>
+ <label>Helden & Spielfiguren</label><div class="avg"><button type="button" data-av="img" aria-label="Eigenes Foto" hidden></button>${HEROES.map(k=>`<button type="button" data-av="p:${k}" aria-label="${AVN[k]}" title="${AVN[k]}"><svg viewBox="0 0 64 64">${AV[k]}</svg></button>`).join('')}</div><label>Tiere</label><div class="avg"><button type="button" data-av="" aria-label="Anfangsbuchstabe">${esc(m.name.slice(0,1).toUpperCase())}</button>${ANIMALS.map(k=>`<button type="button" data-av="p:${k}" aria-label="${AVN[k]}" title="${AVN[k]}"><svg viewBox="0 0 64 64">${AV[k]}</svg></button>`).join('')}</div>
+ <label class="btn sec up" for="upl">Eigenes Foto als Profilbild</label><input class="vh" type="file" id="upl" accept="image/*">
+ <label>Hintergrund</label><div class="bgg">${BGS.map(b=>`<button type="button" class="bgt bg-${b.id}" data-bg="${b.id}">${b.id==='wellen'?WAVES:''}<span>${b.n}</span></button>`).join('')}<button type="button" class="bgt bg-foto" data-bg="foto" hidden><span>Mein Bild</span></button></div>
+ <label class="btn sec up" for="upb">Eigenes Hintergrundbild hochladen</label><input class="vh" type="file" id="upb" accept="image/*">
+ ${fld('Meine WhatsApp-Nummer (optional)','wa',m.wa||'','tel','placeholder="z. B. 0170 1234567" autocomplete="tel"')}<p class="note">Damit dich die Familie über die WhatsApp-Knöpfe der App direkt erreicht.</p>${window.FAMILIE_OWN&&id===active?'<div id="ownbox"></div>':''}
+ <div class="acts"><button class="btn ghost" type="button" data-x="c">Abbrechen</button><button class="btn" type="button" data-x="s">Speichern</button></div>`,s=>{draw(s);
+ if(window.FAMILIE_OWN&&id===active)ownBox(s.querySelector('#ownbox'),m);
+ s.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{th=b.dataset.th;draw(s)});
+ s.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{sel=b.dataset.av;draw(s)});
+ s.querySelector('#upl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await resize(f);newImg=true;sel='img';draw(s)}catch(_){toast('Dieses Bild konnte nicht gelesen werden.')}};
+ s.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;draw(s)});
+ s.querySelector('#upb').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{bgImg=await resizeBg(f);newBg=true;bg='foto';draw(s)}catch(_){toast('Dieses Bild konnte nicht gelesen werden.')}};
+ s.querySelector('[data-x=c]').onclick=close;
+ s.querySelector('[data-x=s]').onclick=async()=>{if(sel==='img'&&newImg&&!await put('avatars',id,{img}))return;if(bg==='foto'&&newBg&&!await put('bgs',id,{img:bgImg}))return;if(bg!=='foto'&&S.bgs.some(b=>b.id===id))await del('bgs',id);
+  if(sel!=='img'&&S.avatars.some(a=>a.id===id))await del('avatars',id);
+  if(await run(db.collection('members').doc(id).update({theme:th,avatar:sel,bg,wa:String(s.querySelector('#f-wa').value||'').trim()}))){close();toast('Gespeichert')}}})}
+
+const HELP=[
+['Benachrichtigungen',`<ol><li>App <b>vom Home-Bildschirm</b> öffnen (nur so erlaubt das iPhone Benachrichtigungen).</li><li>Oben rechts dein Profil → „Mein Profil“ → <b>Benachrichtigungen einschalten</b> → Erlauben.</li><li>Ab jetzt kommen Erinnerungen, Chat-Nachrichten, Spielzeit-Anfragen, Zahlungen und „Zeit ist um“ direkt aufs Handy – auch wenn die App zu ist.</li></ol><p>Auf einem gemeinsamen iPad bekommt immer das Profil die Nachrichten, das zuletzt ausgewählt war.</p><p><b>Telegram:</b> Unter „Mein Profil“ → „Telegram verbinden“ kommen die Erinnerungen zusätzlich per Telegram. Für die Familiengruppe: Bot zur Gruppe hinzufügen und dort <b>/familie</b> schreiben – dann wird der Chat gespiegelt.</p>`],
+['App aufs iPhone holen',`<ol><li>Die Adresse der App in <b>Safari</b> öffnen und mit dem <b>Familien-Login</b> anmelden.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil).</li><li><b>„Zum Home-Bildschirm“</b> wählen und „Hinzufügen“ tippen.</li></ol><p>Jetzt startet die App wie jede andere über ihr Symbol.</p>`],
+['Profil wechseln & einstellen',`<ol><li>Oben rechts auf dein Bild tippen.</li><li>Dein Profil antippen. Ist eine PIN eingestellt, gibst du sie ein.</li><li>Über <b>„Mein Profil: Farbe & Bild“</b> wählst du deine Farbe, ein Tier-Bild oder lädst ein eigenes Foto hoch.</li></ol><p>Auf einem gemeinsamen iPad wechseln die Kinder einfach oben rechts in ihr eigenes Profil.</p>`],
+['Aufgaben erledigen & Punkte sammeln',`<ol><li>Unter <b>Heute</b> stehen deine Aufgaben für heute.</li><li>Fertig? Auf <b>„Erledigt“</b> tippen.</li><li>Mama oder Papa bestätigen mit <b>OK</b> – dann gibt es die Punkte.</li><li>Unter <b>Punkte</b> siehst du die Rangliste und kannst Punkte gegen <b>Spielzeit</b>, <b>Geld</b> oder anderes eintauschen. Die Eltern geben die Belohnung frei.</li></ol><p>Je mehr Punkte du insgesamt sammelst, desto höher dein Rang: Neuling → Helfer → Profi → Held → Legende → Familien-Champion.</p>`],
+['Erinnerungen & Foto-Beweis',`<ol><li>Beim Anlegen einer Aufgabe (Admin) unter <b>Erinnerung</b> eine Uhrzeit und die Wiederholung wählen: <b>alle 30 Minuten</b>, <b>jede Stunde</b>, <b>alle 2 Stunden</b> oder <b>jeden Tag</b>.</li><li>Ist die App offen, erinnert sie zu diesen Zeiten – so lange, bis die Aufgabe abgehakt ist. Eltern werden stündlich an Aufgaben erinnert, die auf ihr OK warten.</li><li>Damit das iPhone auch bei geschlossener App erinnert, die Kalenderdatei importieren (Kapitel „Termine aufs iPhone“). Diese Wecker klingeln zu festen Zeiten, auch wenn schon erledigt.</li><li>Ist <b>„Foto als Beweis nötig“</b> eingeschaltet, macht das Kind beim Abhaken ein Foto. Nur Eltern sehen es unter <b>Zu prüfen</b> und bestätigen mit OK.</li></ol><p>Bei Kalender-Einträgen kann man unter „Foto hinzufügen“ bis zu 3 Bilder anhängen, z. B. den Zettel zur Klassenarbeit.</p>`],
+['Spielzeit anfragen & Timer',`<ol><li>Das Kind tippt auf der Startseite auf <b>„Spielzeit anfragen“</b>, wählt die Minuten (15–90) und was es machen möchte – z. B. Konsole.</li><li>Die Eltern sehen die Anfrage oben auf der Startseite und tippen <b>Erlauben</b> (Minuten können sie dabei noch ändern) oder <b>Ablehnen</b> mit Grund.</li><li>Nach dem Erlauben läuft sofort ein <b>Timer</b> – beim Kind und bei den Eltern. Die Minuten werden vom Spielzeit-Konto abgebucht.</li><li>Während der Timer läuft, können Eltern <b>−5 / +5 / +15</b> Minuten ändern, <b>pausieren</b>, <b>stoppen</b> (nicht genutzte Minuten kommen zurück aufs Konto) oder eine <b>Erinnerung senden</b> wie „Noch 5 Minuten!“.</li><li>Ist die Zeit um, zeigt die App „Zeit ist um!“ und das Handy vibriert – solange die App offen ist.</li></ol>`],
+['Strafen: Punkte oder Spielzeit',`<p>Nur Eltern und Admin können Strafen vergeben. Bei jeder Strafe wählt man: <b>Punkte abziehen</b> (senkt Guthaben und Rangliste) oder <b>Spielzeit abziehen</b> (wird vom Spielzeit-Konto abgebucht).</p><p><b>Spielzeit-Konto:</b> Unter Punkte sieht jedes Kind seine Minuten. Eingelöste Spielzeit-Belohnungen kommen dazu, Eltern können Minuten gutschreiben oder genutzte Spielzeit abbuchen.</p><ol><li><b>Beim Prüfen</b> unter „Zu prüfen“: <b>Alles gut</b> gibt alle Punkte. <b>Nur teilweise</b> gibt weniger Punkte, auf Wunsch mit zusätzlichen Strafpunkten. <b>Nicht erledigt</b> gibt keine Punkte und zieht Strafpunkte ab.</li><li><b>Bei offenen Aufgaben</b> auf „Strafe“ unter der Aufgabe tippen – z. B. wenn der Tag um ist und nichts passiert ist.</li><li><b>Jederzeit</b> im Bereich Punkte über den roten Knopf „Strafe“.</li></ol><p>Jeder sieht seine Strafen der letzten 7 Tage auf der Startseite und im Verlauf. Zurücknehmen kann nur der Admin.</p>`],
+['Kontakte',`<p>Oben neben dem <b>?</b> gibt es den Knopf <b>Kontakte</b> mit allen wichtigen Nummern.</p><ul><li>Ganz oben steht immer der <b>Notfall</b>-Bereich: 112, 110, 116 117 und der Giftnotruf – antippen ruft direkt an.</li><li>Eltern legen mit <b>„+ Kontakt“</b> Einträge an: Art mit Symbol (Arzt, Kinderarzt, Zahnarzt, Apotheke, Schule, Kita, Verein, Familie, Babysitter …), Telefon, Handy, E-Mail, Adresse, Sprechzeiten und für wen.</li><li>Mit „Wichtig“ markierte Kontakte stehen ganz oben.</li><li>Knöpfe: <b>Anrufen</b>, <b>WhatsApp</b>, <b>E-Mail</b>, <b>Karte</b> (öffnet Apple Karten) und <b>Nummer kopieren</b>.</li><li>Über das Suchfeld findest du jeden Kontakt schnell.</li></ul>`],
+['WhatsApp & Telegram',`<p>Die App kann WhatsApp und Telegram nicht selbst bedienen, aber an vielen Stellen gibt es grüne <b>WhatsApp-</b> und blaue <b>Telegram-Knöpfe</b>: Antippen öffnet WhatsApp mit dem richtigen Kontakt und einem fertigen Text – du musst nur noch auf Senden tippen. Die Nachricht erscheint beim anderen ganz normal auf dem Sperrbildschirm.</p><ul><li><b>Geld:</b> „Per WhatsApp“ erinnert an offene Beträge.</li><li><b>Aufgaben:</b> Eltern tippen „Erinnern“ unter einer offenen Aufgabe.</li><li><b>Spielzeit:</b> „WhatsApp“ im laufenden Timer schickt die Endzeit.</li><li><b>Kalender:</b> „Teilen“ schickt einen Termin.</li></ul><p>Dafür trägt jeder unter <b>Mein Profil</b> seine WhatsApp-Nummer ein (oder der Admin unter Familie). Ohne Nummer fragt WhatsApp, an wen die Nachricht gehen soll.</p><p><b>Telegram:</b> Antippen öffnet Telegram mit dem fertigen Text – dort wählst du den Chat (z. B. eure Familiengruppe) und tippst auf Senden. Bei Kontakten öffnet „Telegram“ direkt den Chat, wenn ein Telegram-Benutzername eingetragen ist.</p>`],
+['Familien-Chat',`<ol><li>Unten auf <b>Chat</b> tippen.</li><li>Nachricht schreiben und auf den Pfeil tippen.</li><li>Über das <b>Smiley</b> Emojis einfügen. Über das <b>Bild</b> Fotos oder GIFs aus der iPhone-Mediathek wählen – auch mehrere auf einmal.</li><li>Über <b>GIF</b> ein eigenes animiertes GIF aus 2–10 Fotos bauen: Text dazu, Tempo und „Hin und her“ wählen, Vorschau ansehen, senden.</li><li><b>Sprachnachricht:</b> Auf das <b>Mikrofon</b> tippen, sprechen, dann „Senden“ (oder „Verwerfen“). Max. 5 Minuten.</li><li>Eine Nachricht antippen, um sie zu kopieren oder – bei eigenen Nachrichten – für alle zu löschen. Der Admin kann jede Nachricht löschen.</li></ol><p>Neue Nachrichten zeigt eine Zahl am Chat-Symbol.</p>`],
+['Termine eintragen',`<ol><li>Auf <b>Kalender</b> tippen und den Tag auswählen.</li><li><b>„+ Eintrag“</b> tippen.</li><li>Art wählen: <b>Termin</b>, <b>Geburtstag</b> oder <b>Klassenarbeit</b>, dazu Titel, Uhrzeit und für wen.</li></ol><p>Geburtstage wiederholen sich jedes Jahr von selbst. Geburtstage aus den Profilen erscheinen automatisch.</p>`],
+['Termine aufs iPhone (Erinnerungen)',`<ol><li>Im <b>Kalender</b> ganz unten auf <b>„Kalenderdatei erstellen“</b> tippen.</li><li>Auswählen, für wen, und <b>„Datei erstellen“</b> tippen.</li><li>Im iPhone-Menü <b>„In Dateien sichern“</b> wählen.</li><li>In der <b>Dateien</b>-App die ZIP-Datei antippen – sie wird entpackt.</li><li>Die <b>.ics</b>-Datei antippen und <b>„Alle hinzufügen“</b> wählen – am besten in einen eigenen Kalender „Familie“.</li></ol><p>Das iPhone erinnert dann selbst: Geburtstage am Vortag und am Tag um 9 Uhr, Klassenarbeiten 2 Tage und 1 Tag vorher, Termine 1 Stunde vorher, Aufgaben zur eingestellten Uhrzeit.</p><p><b>Wichtig:</b> Bei einem neuen Import vorher den Kalender „Familie“ in der Kalender-App löschen und neu anlegen, sonst stehen Termine doppelt drin.</p>`],
+['Google-Kalender aufs iPhone',`<p>Wenn ihr den Google-Kalender nutzt, erscheint er automatisch im Apple-Kalender:</p><ol><li>iPhone: <b>Einstellungen → Apps → Kalender → Accounts</b>.</li><li><b>„Account hinzufügen“ → Google</b> und mit der Google-Adresse anmelden.</li><li><b>Kalender</b> einschalten.</li></ol><p>Passwörter werden in dieser App nie eingetragen – die Anmeldung läuft nur direkt bei Google.</p>`],
+['Ausgaben teilen',`<ol><li>Auf <b>Geld</b> tippen und <b>„+ Ausgabe“</b>.</li><li>Eintragen, <b>wofür</b>, <b>wie viel</b> und <b>wer bezahlt oder ausgelegt</b> hat.</li><li>Bei <b>„Wer trägt die Kosten?“</b> die Personen anhaken und die Prozente eintragen – zusammen genau 100 %. „Gleich verteilen“ und „Nur Eltern“ helfen dabei.</li><li>Oben steht dann, wer wem wie viel schuldet. Wurde Geld zurückgezahlt, tippen Eltern auf <b>„Ausgleichen“</b>.</li></ol><p>Kinder können eigene Auslagen eintragen und zuweisen. Ändern oder löschen können nur Eltern und der Admin.</p><p><b>Grund antippen:</b> Bei jeder Ausgabe muss ein Grund mit Symbol gewählt werden – Kleidung, Schule, Freizeit, Sport, Essen, Arzt, Geschenke, Handy, Haushalt oder Sonstiges.</p><p><b>Bezahlen:</b> Wer etwas schuldet, tippt <b>„Ich habe bezahlt“</b> und gibt Datum, Art (bar, Überweisung …) und einen Kommentar an. Der Empfänger bekommt eine Meldung und muss <b>„Erhalten bestätigen“</b> – mit Datum und Kommentar – oder „Nicht erhalten“. Erst nach der Bestätigung wird verrechnet. Hat jemand ohne Meldung bezahlt, trägt der Empfänger es direkt über <b>„Geld erhalten“</b> ein.</p><p><b>Anstupsen:</b> Wer Geld bekommt, kann mit „Anstupsen“ an die Zahlung erinnern. Die Erinnerung erscheint beim anderen beim nächsten Öffnen der App.</p><p>Jede Änderung landet automatisch im <b>Verlauf</b> unten im Geld-Bereich – mit Datum, wer es war und was geändert wurde. Einträge im Verlauf kann nur der Admin löschen.</p>`],
+['Wer darf was?',`<table><tr><th>Rolle</th><th>Darf</th></tr><tr><td><b>Admin</b></td><td>Alles: Personen, Rollen, Aufgaben, Punkte, Belohnungen</td></tr><tr><td><b>Elternteil</b></td><td>Aufgaben bestätigen, Strafpunkte vergeben, Belohnungen freigeben, Kalender, Ausgaben ändern und löschen</td></tr><tr><td><b>Kind</b></td><td>Aufgaben abhaken, Punkte einlösen, Termine eintragen und ändern, eigene Auslagen eintragen, chatten</td></tr><tr><td><b>Gast</b></td><td>Nur ansehen</td></tr></table>`],
+['Für den Admin: einrichten & einladen',`<ol><li>Unter <b>Admin → Familie</b> jede Person mit Rolle, Geburtstag und PIN anlegen.</li><li>Unter <b>Aufgaben</b> festlegen: was, wie viele Punkte, für wen, wie oft und ob Eltern bestätigen müssen.</li><li>Unter <b>Belohnungen</b> festlegen, was es für wie viele Punkte gibt.</li><li>Mit <b>„Bonus oder Abzug“</b> Punkte von Hand vergeben.</li><li>Jedes Gerät meldet sich einmal mit dem gemeinsamen <b>Familien-Login</b> an (E-Mail und Passwort aus Supabase). Danach wählt jeder sein Profil – geschützt mit PIN.</li></ol>`]];
+function helpSheet(){openSheet(`<h2>Anleitung</h2><div class="hlp">${HELP.map((h,i)=>`<details${i===0?' open':''}><summary><i>${i+1}</i>${h[0]}</summary>${h[1]}</details>`).join('')}</div><div class="acts"><button class="btn" data-act="x">Schließen</button></div>`)}
+
+
+
+/* ---------- Kontakte ---------- */
+const KCAT=[['notfall','Notfall','<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],['arzt','Hausarzt & Ärzte','<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-3"/><circle cx="19" cy="11" r="2"/>'],['kinderarzt','Kinderarzt','<circle cx="12" cy="13" r="7"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M10 15.5q2 2 4 0"/><circle cx="9.5" cy="12" r=".7" fill="currentColor"/><circle cx="14.5" cy="12" r=".7" fill="currentColor"/>'],['zahnarzt','Zahnarzt','<path d="M7 3C4 3 3 6 4 9s1 6 2 10c.5 2 2 2 2.5 0l1-4h5l1 4c.5 2 2 2 2.5 0 1-4 1-7 2-10s0-6-3-6c-2 0-3 1-5 1S9 3 7 3z"/>'],['apotheke','Apotheke','<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/>'],['krankenhaus','Krankenhaus','<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 7v10M15 7v10M9 12h6"/>'],['schule','Schule & Lehrer','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>'],['kita','Kita & Hort','<rect x="3" y="12" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/><path d="M12 3l4 7H8z"/>'],['verein','Verein & Sport','<circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M3 12h18"/>'],['familie','Familie & Freunde','<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>'],['betreuung','Babysitter & Betreuung','<path d="M10 2h4M9 5h6l-1 3h-4z"/><rect x="8" y="8" width="8" height="13" rx="3"/><path d="M8 13h8"/>'],['handwerk','Handwerk & Haus','<path d="M14.5 4a4.5 4.5 0 0 0-4.3 5.8L3 17l4 4 7.2-7.2A4.5 4.5 0 0 0 20 9.5l-3 1-2.5-2.5 1-3a4.5 4.5 0 0 0-1-1z"/>'],['amt','Ämter & Versicherung','<path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>'],['sonst','Sonstiges','<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']];
+const kIco=id=>{const c=KCAT.find(x=>x[0]===id)||KCAT[KCAT.length-1];return`<svg class="cico" viewBox="0 0 24 24" aria-hidden="true">${c[2]}</svg>`};
+const kName=id=>(KCAT.find(x=>x[0]===id)||KCAT[KCAT.length-1])[1];
+const SOS=[['112','Notruf: Rettungsdienst & Feuerwehr'],['110','Polizei'],['116 117','Ärztlicher Bereitschaftsdienst (nachts & am Wochenende)'],['0551 19240','Giftnotruf Nord (auch für Hamburg)']];
+const telHref=n=>{let d=String(n||'').replace(/[^\d+]/g,'');return d?'tel:'+d:''};
+let kFilter='';
+function kCard(c){const P=isParent()&&canAct(),ph=c.phone||'',mo=c.mobile||'';
+ const nums=[ph&&['Telefon',ph],mo&&['Mobil',mo]].filter(Boolean);
+ return `<div class="card kc" data-k="${esc((c.name+' '+kName(c.cat)+' '+(c.note||'')+' '+(c.forId?nm(c.forId):'')).toLowerCase())}"><div class="row" style="align-items:flex-start"><span class="cbadge k-${esc(c.cat)}">${kIco(c.cat)}</span><div class="grow"><h3>${c.fav?'<span class="star" aria-label="wichtig">★</span> ':''}${esc(c.name)}</h3><div class="mut">${esc(kName(c.cat))}${c.forId?' · für '+esc(nm(c.forId)):''}</div>
+ ${nums.map(([l,n])=>`<div class="knum"><span class="mut">${l}</span> <b>${esc(n)}</b></div>`).join('')}${c.email?`<div class="knum"><span class="mut">E-Mail</span> ${esc(c.email)}</div>`:''}${c.address?`<div class="knum"><span class="mut">Adresse</span> ${esc(c.address)}</div>`:''}${c.hours?`<div class="knum"><span class="mut">Zeiten</span> ${esc(c.hours)}</div>`:''}${c.note?`<div class="mut" style="margin-top:4px">${esc(c.note)}</div>`:''}</div>${P?`<button class="btn ghost sm" data-act="k-edit" data-id="${esc(c.id)}">Ändern</button>`:''}</div>
+ <div class="kact">${nums.map(([l,n])=>`<a class="btn sm" href="${esc(telHref(n))}">${l==='Mobil'?'Handy':'Anrufen'}</a>`).join('')}${mo?`<a class="btn wa sm" href="https://wa.me/${esc(waNum(mo))}" target="_blank" rel="noopener">${WA_ICO}WhatsApp</a>`:''}${c.tg&&/^[A-Za-z0-9_]{4,32}$/.test(c.tg)?`<a class="btn tg sm" href="https://t.me/${esc(c.tg)}" target="_blank" rel="noopener">${TG_ICO}Telegram</a>`:''}${c.email?`<a class="btn sec sm" href="mailto:${esc(c.email)}">E-Mail</a>`:''}${c.address?`<a class="btn sec sm" href="https://maps.apple.com/?q=${esc(encodeURIComponent(c.address))}" target="_blank" rel="noopener">Karte</a>`:''}${ph||mo?`<button class="btn ghost sm" data-act="k-copy" data-n="${esc(mo||ph)}">Nr. kopieren</button>`:''}</div></div>`}
+function vKontakte(){const P=isParent()&&canAct();const list=S.contacts.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.name.localeCompare(b.name,'de'));
+ let h=`<section><h2>Kontakte${P?'<button class="btn co sm" data-act="k-edit">+ Kontakt</button>':''}</h2>
+ <div class="card sos"><h3><svg class="cico" viewBox="0 0 24 24">${KCAT[0][2]}</svg> Notfall</h3>${SOS.map(([n,l])=>`<a class="sosr" href="${telHref(n)}"><b>${n}</b><span>${l}</span></a>`).join('')}<p class="note" style="margin:8px 0 0">Bei Bewusstlosigkeit oder Lebensgefahr immer zuerst 112.</p></div>
+ <input type="search" id="ksearch" placeholder="Kontakt suchen …" aria-label="Kontakt suchen" value="${esc(kFilter)}" style="margin:6px 0 12px">`;
+ const fav=list.filter(c=>c.fav);if(fav.length)h+=`<h2 class="kh" style="margin-top:6px">Wichtig</h2>${fav.map(kCard).join('')}`;
+ KCAT.forEach(([id,name])=>{const g=list.filter(c=>c.cat===id&&!c.fav);if(g.length)h+=`<h2 class="kh" style="margin-top:18px"><span class="row" style="gap:8px">${kIco(id)}${esc(name)}</span></h2>${g.map(kCard).join('')}`});
+ if(!list.length)h+=`<div class="card empty">Noch keine Kontakte. ${P?'Tippe auf „+ Kontakt“ – z. B. Kinderarzt, Schule, Klassenlehrerin, Verein, Oma & Opa.':'Mama oder Papa tragen die wichtigen Nummern ein.'}</div>`;
+ return h+'</section>'}
+function applyKFilter(){const q=kFilter.trim().toLowerCase();document.querySelectorAll('.kc').forEach(c=>c.hidden=!!q&&!c.dataset.k.includes(q));document.querySelectorAll('h2.kh').forEach(hh=>{let n=hh.nextElementSibling,any=false;while(n&&n.classList.contains('kc')){if(!n.hidden)any=true;n=n.nextElementSibling}hh.hidden=!!q&&!any})}
+document.addEventListener('input',e=>{if(e.target.id==='ksearch'){kFilter=e.target.value;applyKFilter()}});
+function contactForm(id){const c=S.contacts.find(x=>x.id===id)||{cat:'arzt'};
+ form(id?'Kontakt ändern':'Neuer Kontakt',`<label>Art</label><div class="cats">${KCAT.filter(k=>k[0]!=='notfall'||true).map(([k,n,ic])=>`<label><input type="radio" name="cat" value="${k}" ${c.cat===k?'checked':''}><svg class="cico" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${esc(n)}</span></label>`).join('')}</div>
+ ${fld('Name','name',c.name||'','text','required placeholder="z. B. Dr. Müller (Kinderarzt)"')}<div class="two"><div>${fld('Telefon','phone',c.phone||'','tel','inputmode="tel"')}</div><div>${fld('Handy','mobile',c.mobile||'','tel','inputmode="tel"')}</div></div>
+ ${fld('E-Mail','email',c.email||'','email')}${fld('Telegram-Benutzername (optional)','tg',c.tg||'','text','placeholder="z. B. oma_gisela" autocapitalize="off"')}${fld('Adresse','address',c.address||'','text','placeholder="Straße, PLZ Ort"')}${fld('Sprechzeiten / Erreichbarkeit','hours',c.hours||'','text','placeholder="z. B. Mo–Fr 8–12 Uhr"')}
+ <label for="f-for">Gehört zu</label><select id="f-for" name="for">${opt('','Ganze Familie',c.forId||'')}${S.members.map(m=>opt(m.id,m.name,c.forId||'')).join('')}</select>${fld('Notiz','note',c.note||'','text','placeholder="z. B. Klassenlehrerin 5b, Versichertennr. im Ordner"')}
+ <label class="ck"><input type="checkbox" name="fav" ${c.fav?'checked':''}>Als „Wichtig“ ganz oben anzeigen</label>`,
+ f=>{const name=String(f.get('name')).trim();if(!name)return false;const g=k=>String(f.get(k)||'').trim();
+  return put('contacts',id||null,{name,cat:f.get('cat')||'sonst',phone:g('phone'),mobile:g('mobile'),email:g('email'),address:g('address'),hours:g('hours'),forId:f.get('for')||'',note:g('note'),tg:g('tg').replace(/^@/,'').replace(/[^A-Za-z0-9_]/g,''),fav:!!f.get('fav'),by:c.by||active,at:c.at||Date.now()})},id?()=>del('contacts',id):null)}
+/* ---------- WhatsApp ---------- */
+const WA_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.5-2-1.5-2.5-2.5l.8-1-1-2z"/></svg>';
+function waNum(n){let d=String(n||'').replace(/[^\d+]/g,'');if(!d)return'';if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='49'+d.slice(1);return/^\d{8,15}$/.test(d)?d:''}
+const waHref=(mid,text)=>{const n=waNum(mem(mid)?.wa);return'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(text)};
+const TG_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2.5L18 7l-7 8 7.5 5z"/></svg>';
+const tgHref=text=>'https://t.me/share/url?url='+encodeURIComponent(text);
+const tgOnly=(text,label='Telegram',cls='btn tg sm')=>`<a class="${cls}" href="${esc(tgHref(text))}" target="_blank" rel="noopener">${TG_ICO}${esc(label)}</a>`;
+const waOnly=(mid,text,label='WhatsApp',cls='btn wa sm')=>`<a class="${cls}" href="${esc(waHref(mid,text))}" target="_blank" rel="noopener">${WA_ICO}${esc(label)}</a>`;
+const waBtn=(mid,text,label='WhatsApp',cls='btn wa sm')=>waOnly(mid,text,label,cls)+tgOnly(text,'Telegram',cls.replace(/\bwa\b/,'tg').replace('wspan',''));
+/* ---------- Strafpunkte ---------- */
+const PREASONS=['Nicht erledigt','Nur teilweise erledigt','Zu spät erledigt','Nicht ehrlich abgehakt','Sonstiges'];
+const penRec=(mid,n,reason,task,note,unit='pts')=>{const v=Math.abs(Math.round(+n||0));return{taskId:'penalty',kind:'penalty',unit,title:reason+(task?': '+task:''),memberId:mid,period:'p'+Date.now(),day:today(),points:unit==='min'?0:-v,minutes:unit==='min'?v:0,status:'ok',at:Date.now(),by:active,note:note||''}};
+const penTxt=x=>x.unit==='min'?`−${+x.minutes||0} Min Spielzeit`:`${+x.points} Pkt`;
+const fmtMin=n=>{const a=Math.abs(n),h=Math.floor(a/60),m=a%60;return(n<0?'−':'')+(h?h+' Std'+(m?' '+m+' Min':''):m+' Min')};
+function timeBal(mid){const plus=S.redeem.filter(r=>r.memberId===mid&&r.status==='ok'&&r.kind==='time').reduce((a,r)=>a+(+r.value||0),0);
+ const minus=S.done.filter(x=>x.memberId===mid&&x.status==='ok'&&(x.kind==='penalty'&&x.unit==='min'||x.kind==='timeuse'||x.kind==='timeadd')).reduce((a,x)=>a+(x.kind==='timeadd'?-(+x.minutes||0):(+x.minutes||0)),0);return plus-minus}
+const penKind=(def='pts')=>`<label>Art der Strafe</label><div class="seg pk">${[['pts','Punkte abziehen'],['min','Spielzeit abziehen']].map(([k,l])=>`<label><input type="radio" name="unit" value="${k}" ${k===def?'checked':''}>${l}</label>`).join('')}</div>`;
+function bindKind(defPts,defMin){const sh=$('#sheet'),inp=sh.querySelector('[name=pts]'),lab=sh.querySelector('label[for=f-pts]');const upd=()=>{const u=sh.querySelector('[name=unit]:checked').value;lab.textContent=u==='min'?'Minuten Spielzeit abziehen':lab.dataset.p;if(inp.dataset.u!==u){inp.value=u==='min'?defMin:defPts;inp.dataset.u=u}};lab.dataset.p=lab.textContent;inp.dataset.u='pts';sh.querySelectorAll('[name=unit]').forEach(r=>r.addEventListener('change',upd));upd()}
+function timeForm(mid,add){form(add?'Spielzeit gutschreiben':'Spielzeit abbuchen',`<p>${esc(nm(mid))} hat aktuell <b>${esc(fmtMin(timeBal(mid)))}</b> Spielzeit.</p>${fld('Minuten','min',30,'number','min="1" max="1440" required inputmode="numeric"')}${fld('Notiz (optional)','note','','text',add?'placeholder="z. B. Wochenende"':'placeholder="z. B. Konsole gespielt"')}`,
+ f=>put('done',null,{taskId:add?'timeadd':'timeuse',kind:add?'timeadd':'timeuse',title:add?'Spielzeit gutgeschrieben':'Spielzeit genutzt',memberId:mid,period:'u'+Date.now(),day:today(),points:0,minutes:Math.abs(+f.get('min')||0),status:'ok',at:Date.now(),by:active,note:String(f.get('note')||'').trim()}))}
+function penForm(taskId){const t=S.tasks.find(x=>x.id===taskId);const kids=S.members.filter(x=>x.role!=='guest'&&x.id!==active);
+ const def=t&&t.assignee!=='all'?t.assignee:(kids.find(k=>k.role==='kid')||kids[0]||{}).id;
+ form('Strafe vergeben',`<label for="f-who">Für wen?</label><select id="f-who" name="who">${kids.map(k=>opt(k.id,k.name,def)).join('')}</select>
+ <label for="f-tk">Welche Aufgabe?</label><select id="f-tk" name="tk">${opt('','– keine bestimmte –',taskId||'')}${S.tasks.filter(x=>x.active!==false).map(x=>opt(x.id,x.title,taskId||'')).join('')}</select>
+ <label for="f-rs">Grund</label><select id="f-rs" name="rs">${PREASONS.map(r=>opt(r,r,'Nicht erledigt')).join('')}</select>
+ ${penKind()}${fld('Strafpunkte','pts',t?Math.max(1,+t.points||0):10,'number','min="1" max="1440" required inputmode="numeric"')}${fld('Notiz (optional)','note','','text','placeholder="z. B. Wäsche liegt noch rum"')}
+ <p class="note">Wird sofort abgezogen. Punkte und Spielzeit-Konto können dabei auch unter null gehen.</p>`,
+ f=>{const tk=S.tasks.find(x=>x.id===f.get('tk'));return put('done',null,penRec(f.get('who'),f.get('pts'),f.get('rs'),tk?.title,String(f.get('note')||'').trim(),f.get('unit')))});bindKind(t?Math.max(1,+t.points||0):10,30)}
+function reviewForm(id,partial){const x=S.done.find(d=>d.id===id);if(!x)return;const full=+x.points||0;
+ form(partial?'Nur teilweise erledigt':'Nicht erledigt',`<div class="card row" style="margin-bottom:6px"><div class="mag">${full}<small>Pkt</small></div><div><h3>${esc(x.title)}</h3><div class="mut">${esc(nm(x.memberId))} · ${esc(fD(x.day))}</div></div></div>
+ ${partial?fld(`Punkte, die es trotzdem gibt (von ${full})`,'give',Math.round(full/2),'number','min="0" max="'+full+'" required inputmode="numeric"'):''}
+ ${penKind()}${fld('Strafpunkte zusätzlich abziehen (0 = keine)','pts',partial?0:Math.max(0,full),'number','min="0" max="1440" inputmode="numeric"')}${fld('Notiz für '+esc(nm(x.memberId))+' (optional)','note','','text','placeholder="z. B. Bett nicht gemacht"')}`,
+ async f=>{const note=String(f.get('note')||'').trim(),pts=+f.get('pts')||0;
+  const upd=partial?{status:'ok',points:Math.max(0,Math.min(full,+f.get('give')||0)),partial:true,fullPoints:full,by:active,note}:{status:'no',by:active,note};
+  if(!await run(db.collection('done').doc(id).update(upd)))return false;
+  if(pts>0&&!await put('done',null,penRec(x.memberId,pts,partial?'Nur teilweise erledigt':'Nicht erledigt',x.title,note,f.get('unit'))))return false;
+  toast(partial?'Gespeichert – teilweise Punkte vergeben':'Gespeichert');return true});bindKind(partial?0:Math.max(0,full),partial?15:30)}
+
+/* ---------- Zahlungen bestätigen ---------- */
+const PAYWAYS=['Bar','Überweisung','PayPal','Mit Unterhalt verrechnet','Sonstiges'];
+function payForm(from,to,amt){form('Ich habe bezahlt',`<p>An <b>${esc(nm(to))}</b>. ${esc(nm(to))} muss den Eingang danach bestätigen.</p>${fld('Betrag in €','amt',amt.toFixed(2),'number','step="0.01" min="0.01" required inputmode="decimal"')}${fld('Bezahlt am','on',today(),'date','required')}<label for="f-how">Wie?</label><select id="f-how" name="how">${PAYWAYS.map(p=>opt(p,p,'Bar')).join('')}</select>${fld('Kommentar (optional)','note','','text','placeholder="z. B. Geld liegt im Umschlag"')}`,
+ async f=>{const amount=Math.round(+f.get('amt')*100)/100,pn=[f.get('how'),String(f.get('note')||'').trim()].filter(Boolean).join(' – ');
+  const d={kind:'settle',title:'Ausgleich',amount,date:f.get('on'),paidOn:f.get('on'),payNote:pn,payer:from,shares:{[to]:amount},status:'pending',by:active,at:Date.now()};
+  const ok=await put('expenses',null,d);if(ok){await logExp('ausgleich gemeldet',d,`${nm(from)} an ${nm(to)} · bezahlt am ${fD(d.paidOn)} · ${pn}`);toast(`Gemeldet – ${nm(to)} muss noch bestätigen`)}return ok})}
+function recvForm(from,to,amt){form('Geld erhalten',`<p><b>${esc(nm(from))}</b> hat an <b>${esc(nm(to))}</b> bezahlt.</p>${fld('Betrag in €','amt',amt.toFixed(2),'number','step="0.01" min="0.01" required inputmode="decimal"')}${fld('Erhalten am','on',today(),'date','required')}<label for="f-how">Wie?</label><select id="f-how" name="how">${PAYWAYS.map(p=>opt(p,p,'Bar')).join('')}</select>${fld('Kommentar (optional)','note','','text','placeholder="z. B. bezahlt am Wochenende"')}`,
+ async f=>{const amount=Math.round(+f.get('amt')*100)/100,cn=[f.get('how'),String(f.get('note')||'').trim()].filter(Boolean).join(' – ');
+  const d={kind:'settle',title:'Ausgleich',amount,date:f.get('on'),paidOn:f.get('on'),payNote:'',payer:from,shares:{[to]:amount},status:'ok',confirmedOn:f.get('on'),confirmNote:cn,confirmedBy:active,by:active,at:Date.now()};
+  const ok=await put('expenses',null,d);if(ok){await logExp('ausgleich bestätigt',d,`${nm(from)} an ${nm(to)} · erhalten am ${fD(d.confirmedOn)} · ${cn}`);S.nudges.filter(n=>n.from===to&&n.to===from&&!n.seen).forEach(n=>run(db.collection('nudges').doc(n.id).update({seen:true})))}return ok})}
+function confirmForm(id,yes){const x=S.expenses.find(e=>e.id===id);if(!x)return;const to=Object.keys(x.shares||{})[0];if(to!==active&&!isAdmin())return;
+ form(yes?'Erhalt bestätigen':'Nicht erhalten',`<p>${esc(nm(x.payer))} → ${esc(nm(to))}: <b>${esc(eur(+x.amount))}</b>, gemeldet als bezahlt am ${esc(fD(x.paidOn||x.date))}${x.payNote?' ('+esc(x.payNote)+')':''}.</p>${yes?fld('Erhalten am','on',x.paidOn||today(),'date','required'):''}${fld(yes?'Kommentar (optional)':'Was stimmt nicht?','note','','text',yes?'placeholder="z. B. danke, passt"':'required placeholder="z. B. Geld ist nicht angekommen"')}`,
+ async f=>{const note=String(f.get('note')||'').trim();const upd=yes?{status:'ok',confirmedOn:f.get('on'),confirmNote:note,confirmedBy:active,date:f.get('on')}:{status:'no',confirmNote:note,confirmedBy:active};
+  const ok=await run(db.collection('expenses').doc(id).update(upd));if(ok)await logExp(yes?'ausgleich bestätigt':'ausgleich abgelehnt',x,yes?`erhalten am ${fD(upd.confirmedOn)}${note?' · '+note:''}`:note);return ok})}
+async function nudge(from,to,amt){const recent=S.nudges.find(n=>n.from===to&&n.to===from&&!n.seen&&Date.now()-n.at<6*3600e3);if(recent){toast(`${nm(from)} wurde vor Kurzem schon erinnert.`);return}
+ if(await put('nudges',null,{from:to,to:from,amount:amt,at:Date.now(),seen:false}))toast(`${nm(from)} wird beim nächsten Öffnen erinnert.`)}
+
+/* ---------- Spielzeit-Timer ---------- */
+const PWHAT=['Konsole','Handy / Tablet','Fernsehen','Computer','Sonstiges'];
+const PPINGS=['Noch 5 Minuten!','Bitte jetzt langsam aufhören.','Essen ist fertig!','Gut gemacht – du hast noch Zeit.'];
+const pRem=p=>p.status==='paused'?(+p.remainingMs||0):(+p.endAt||0)-Date.now();
+function pState(p){if(['requested','denied','stopped','cancelled'].includes(p.status))return p.status;if(p.status==='paused')return'paused';return pRem(p)>0?'running':'over'}
+const mmss=ms=>{ms=Math.max(0,ms);const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return(h?h+':'+pad(m):m)+':'+pad(sec)};
+const hhmm=ts=>new Date(ts).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+function playsFor(kid){return S.play.filter(p=>p.kid===kid).sort((a,b)=>(b.reqAt||0)-(a.reqAt||0))}
+function activePlay(kid){const now=Date.now();return playsFor(kid).find(p=>{const st=pState(p);return st==='requested'||st==='running'||st==='paused'||(st==='over'&&now-p.endAt<30*60e3)||(st==='denied'&&now-(p.decidedAt||0)<60*60e3)||(st==='stopped'&&now-(p.endAt||0)<10*60e3)})}
+function ring(p){const st=pState(p),tot=Math.max(1,(+p.minutes||1)*60000),rem=Math.max(0,pRem(p)),f=Math.min(1,rem/tot),C=2*Math.PI*44;
+ return `<div class="ring" data-pid="${esc(p.id)}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="rb"/><circle cx="50" cy="50" r="44" class="rf" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-f)}"/></svg><div><b class="rt">${st==='over'||st==='stopped'?'0:00':mmss(rem)}</b><span>${st==='paused'?'Pause':st==='over'||st==='stopped'?'vorbei':'bis '+hhmm(p.endAt)}</span></div></div>`}
+function playCard(p,parentView){const st=pState(p),k=mem(p.kid),nmK=esc(k?.name||'?'),what=esc(p.what||'Spielzeit');
+ if(st==='requested')return parentView?`<div class="card play req"><div class="row">${av(k)}<div class="grow"><h3>${nmK} möchte ${+p.minutes} Min spielen</h3><div class="mut">${what}${p.note?' · „'+esc(p.note)+'“':''} · Konto: ${esc(fmtMin(timeBal(p.kid)))}</div></div></div>${canAct()?`<div class="rv" style="grid-template-columns:1fr 1fr"><button class="btn sm" data-act="p-ok" data-id="${esc(p.id)}">Erlauben</button><button class="btn ghost sm" data-act="p-no" data-id="${esc(p.id)}">Ablehnen</button></div>`:''}</div>`
+  :`<div class="card play req row"><div class="grow"><h3>Anfrage gesendet: ${+p.minutes} Min ${what}</h3><div class="mut">Wartet auf das OK von Mama oder Papa …</div></div>${canAct()?`<button class="btn ghost sm" data-act="p-cancel" data-id="${esc(p.id)}">Zurückziehen</button>`:''}</div>`;
+ if(st==='denied')return parentView?'':`<div class="card play den"><h3>Spielzeit abgelehnt</h3><div class="mut">${esc(nm(p.decidedBy))}${p.reason?': „'+esc(p.reason)+'“':''}</div></div>`;
+ const ping=p.ping&&p.ping.at>(p.startAt||0)?`<div class="ping">${esc(nm(p.ping.by))}: „${esc(p.ping.text)}“ <span class="mut">${hhmm(p.ping.at)}</span></div>`:'';
+ const head=`<div class="row" style="align-items:center">${ring(p)}<div class="grow"><h3>${parentView?nmK+' spielt':'Deine Spielzeit'}${st==='paused'?' (Pause)':''}</h3><div class="mut">${what} · ${+p.minutes} Min erlaubt${p.approvedBy?' von '+esc(nm(p.approvedBy)):''}</div>${st==='over'||st==='stopped'?`<div class="tag r" style="margin-top:6px">${st==='stopped'?'Beendet':'Zeit ist um!'}</div>`:''}</div></div>`;
+ const ctr=parentView&&canAct()&&(st==='running'||st==='paused')?`<div class="pctl"><button class="btn sec sm" data-act="p-adj" data-d="-5" data-id="${esc(p.id)}">−5</button><button class="btn sec sm" data-act="p-adj" data-d="5" data-id="${esc(p.id)}">+5</button><button class="btn sec sm" data-act="p-adj" data-d="15" data-id="${esc(p.id)}">+15</button><button class="btn sec sm" data-act="p-pause" data-id="${esc(p.id)}">${st==='paused'?'Weiter':'Pause'}</button><button class="btn sm" data-act="p-ping" data-id="${esc(p.id)}">Erinnerung senden</button>${waBtn(p.kid,`${nm(p.kid)}, deine Spielzeit (${p.what||'Spielzeit'}) endet um ${hhmm(p.endAt)} Uhr. ⏰`,'WhatsApp','btn wa sm wspan')}<button class="btn danger sm" data-act="p-stop" data-id="${esc(p.id)}">Stoppen</button></div>`:'';
+ return `<div class="card play ${st}">${head}${ping}${ctr}</div>`}
+function playSection(){const m=me();if(!m||m.role==='guest')return'';let h='';
+ if(m.role==='kid'){const p=activePlay(m.id);h+=p?playCard(p,false):(canAct()?`<button class="btn co playbtn" data-act="p-req"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 11.5h.01M18 13.5h.01"/></svg>Spielzeit anfragen <span>Konto: ${esc(fmtMin(timeBal(m.id)))}</span></button>`:'')}
+ if(isParent()){const list=S.members.filter(k=>k.role==='kid').map(k=>activePlay(k.id)).filter(p=>p&&pState(p)!=='denied');h+=list.map(p=>playCard(p,true)).join('')}
+ return h?`<section class="playsec">${h}</section>`:''}
+function reqPlayForm(){const m=me(),bal=timeBal(m.id);
+ form('Spielzeit anfragen',`<p>Auf deinem Konto: <b>${esc(fmtMin(bal))}</b></p><label>Wie lange?</label><div class="pk chips">${[15,30,45,60,90].map(n=>`<label><input type="radio" name="min" value="${n}" ${n===30?'checked':''}>${n} Min</label>`).join('')}</div>
+ <label>Was möchtest du machen?</label><div class="pk chips">${PWHAT.map((w,i)=>`<label><input type="radio" name="what" value="${esc(w)}" ${i===0?'checked':''}>${esc(w)}</label>`).join('')}</div>${fld('Nachricht an die Eltern (optional)','note','','text','placeholder="z. B. Hausaufgaben sind fertig"')}
+ ${bal<=0?'<p class="note" style="color:var(--coD)">Dein Konto ist leer – die Eltern können trotzdem erlauben.</p>':''}`,
+ async f=>{if(activePlay(m.id)&&['requested','running','paused'].includes(pState(activePlay(m.id)))){toast('Es läuft schon eine Anfrage.');return false}
+  const ok=await put('play',null,{kid:m.id,minutes:+f.get('min')||30,what:f.get('what'),note:String(f.get('note')||'').trim(),status:'requested',reqAt:Date.now()});if(ok)toast('Anfrage an die Eltern geschickt');return ok});const sb=$('#sheet form button:not([type=button])');if(sb)sb.textContent='Anfrage senden'}
+function approvePlay(id){const p=S.play.find(x=>x.id===id);if(!p)return;
+ form('Spielzeit erlauben',`<p>${esc(nm(p.kid))} möchte <b>${+p.minutes} Min</b> ${esc(p.what||'')} – Konto: ${esc(fmtMin(timeBal(p.kid)))}.</p>${fld('Erlaubte Minuten','min',p.minutes,'number','min="1" max="480" required inputmode="numeric"')}<p class="note">Der Timer startet sofort, die Minuten werden vom Spielzeit-Konto abgebucht.</p>`,
+ async f=>{const n=Math.max(1,+f.get('min')||1),now=Date.now();
+  if(!await run(db.collection('play').doc(id).update({status:'approved',minutes:n,startAt:now,endAt:now+n*60000,approvedBy:active,decidedBy:active,decidedAt:now})))return false;
+  return put('done','tu_'+id,{taskId:'timeuse',kind:'timeuse',title:'Spielzeit: '+(p.what||''),memberId:p.kid,period:'u'+id,day:today(),points:0,minutes:n,status:'ok',at:now,by:active})});const sb=$('#sheet form button:not([type=button])');if(sb)sb.textContent='Erlauben & Timer starten'}
+function denyPlay(id){form('Spielzeit ablehnen',fld('Grund (optional)','why','','text','placeholder="z. B. erst Hausaufgaben"'),f=>run(db.collection('play').doc(id).update({status:'denied',reason:String(f.get('why')||'').trim(),decidedBy:active,decidedAt:Date.now()})))}
+async function adjPlay(id,d){const p=S.play.find(x=>x.id===id);if(!p)return;const n=Math.max(1,(+p.minutes||0)+d);const real=n-(+p.minutes||0);if(!real)return;
+ const upd={minutes:n};if(p.status==='paused')upd.remainingMs=Math.max(0,(+p.remainingMs||0)+real*60000);else upd.endAt=(+p.endAt||Date.now())+real*60000;
+ if(await run(db.collection('play').doc(id).update(upd)))run(db.collection('done').doc('tu_'+id).update({minutes:n}))}
+function pausePlay(id){const p=S.play.find(x=>x.id===id);if(!p)return;
+ if(p.status==='paused')run(db.collection('play').doc(id).update({status:'approved',endAt:Date.now()+(+p.remainingMs||0)}));
+ else run(db.collection('play').doc(id).update({status:'paused',remainingMs:Math.max(0,p.endAt-Date.now())}))}
+async function stopPlay(id){const p=S.play.find(x=>x.id===id);if(!p)return;const used=Math.max(0,Math.min(+p.minutes||0,(+p.minutes||0)-Math.floor(Math.max(0,pRem(p))/60000)));
+ if(await run(db.collection('play').doc(id).update({status:'stopped',endAt:Date.now(),stoppedBy:active,usedMin:used})))run(db.collection('done').doc('tu_'+id).update({minutes:used}))}
+function pingForm(id){openSheet(`<h2>Erinnerung senden</h2><div class="pings">${PPINGS.map(t=>`<button type="button" class="btn sec" data-pt="${esc(t)}">${esc(t)}</button>`).join('')}</div>${fld('Eigene Nachricht','own','','text','placeholder="z. B. Komm bitte zum Tisch"')}<div class="acts"><button class="btn ghost" data-act="x">Abbrechen</button><button class="btn" type="button" data-x="s">Senden</button></div>`,s=>{
+ const send=async t=>{t=String(t||'').trim();if(!t)return;if(await run(db.collection('play').doc(id).update({ping:{text:t.slice(0,200),at:Date.now(),by:active}}))){close();toast('Erinnerung gesendet')}};
+ s.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>send(b.dataset.pt));s.querySelector('[data-x=s]').onclick=()=>send(s.querySelector('[name=own]').value)})}
+let playPrev={};
+function playNotify(){const m=me();if(!m||!ready)return;
+ S.play.forEach(p=>{const st=pState(p),k=m.id+'|pl|'+p.id+'|';
+  if(isParent()&&st==='requested'&&!remSeen[k+'r']){remSeen[k+'r']=1;toast(`${nm(p.kid)} fragt ${p.minutes} Min Spielzeit an`);buzz()}
+  if(p.kid===m.id){if((st==='running')&&!remSeen[k+'a']&&p.approvedBy){remSeen[k+'a']=1;toast(`Spielzeit erlaubt: ${p.minutes} Min – viel Spaß!`);buzz()}
+   if(st==='denied'&&!remSeen[k+'d']){remSeen[k+'d']=1;toast('Spielzeit wurde abgelehnt');buzz()}
+   if(p.ping&&!remSeen[k+'p'+p.ping.at]&&Date.now()-p.ping.at<15*60e3){remSeen[k+'p'+p.ping.at]=1;toast(`${nm(p.ping.by)}: ${p.ping.text}`);buzz(true)}}});
+ try{localStorage.setItem('fam.rem',JSON.stringify(remSeen))}catch(e){}}
+function buzz(strong){try{navigator.vibrate&&navigator.vibrate(strong?[200,80,200,80,200]:[120,60,120])}catch(e){}}
+setInterval(()=>{document.querySelectorAll('.ring[data-pid]').forEach(r=>{const p=S.play.find(x=>x.id===r.dataset.pid);if(!p)return;const st=pState(p);const rem=Math.max(0,pRem(p)),C=2*Math.PI*44,tot=Math.max(1,(+p.minutes||1)*60000);
+  r.querySelector('.rt').textContent=st==='over'||st==='stopped'?'0:00':mmss(rem);r.querySelector('.rf').style.strokeDashoffset=C*(1-Math.min(1,rem/tot));
+  const was=playPrev[p.id];playPrev[p.id]=st;if(was==='running'&&st==='over'){const m=me();toast(m&&p.kid===m.id?'Deine Spielzeit ist um! Bitte jetzt aufhören.':`Spielzeit von ${nm(p.kid)} ist um.`);buzz(true);render()}})},1000);
+
+/* ---------- GIFs ---------- */
+let assets=null;
+const ASSETRE=/^[A-Za-z0-9_.-]{8,80}$/,GIFRE=/^data:image\/gif;base64,[A-Za-z0-9+/=]+$/;
+const readURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function storeGif(blob){if(assets){try{const r=await assets.upload(blob,{type:'image/gif'});return{gif:true,gifId:r.id,t:r.url}}catch(e){if(e?.code==='too_large'){toast('GIF ist zu groß (max. 20 MB).');return null}}}
+ if(blob.size<=135000){const d=await readURL(blob);return{gif:true,data:d,t:d}}toast('Dieses GIF ist zu groß für den Chat.');return null}
+async function gifItem(f){return storeGif(f)}
+let gifLib=null;
+async function loadGifLib(){if(!gifLib)gifLib=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');return gifLib}
+const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=rej;im.src=u});
+function drawFrame(ctx,im,Z,text,pos){const k=Math.min(im.naturalWidth,im.naturalHeight);ctx.fillStyle='#000';ctx.fillRect(0,0,Z,Z);ctx.drawImage(im,(im.naturalWidth-k)/2,(im.naturalHeight-k)/2,k,k,0,0,Z,Z);
+ if(text){const fs=Math.round(Z/(text.length>18?13:9));ctx.font=`900 ${fs}px Nunito, Arial, sans-serif`;ctx.textAlign='center';ctx.textBaseline=pos==='top'?'top':'bottom';ctx.lineJoin='round';ctx.lineWidth=fs/5;ctx.strokeStyle='#000';const y=pos==='top'?Z*.05:Z*.95;ctx.strokeText(text,Z/2,y,Z*.92);ctx.fillStyle='#fff';ctx.fillText(text,Z/2,y,Z*.92)}}
+function gifMaker(){let ims=[],timer=null;
+ openSheet(`<h2>GIF erstellen</h2><p class="mut" style="margin-top:0">Wähle 2 bis 10 Fotos aus deiner Mediathek – daraus wird ein animiertes GIF.</p>
+ <div class="gifpv"><canvas id="gcv" width="320" height="320"></canvas><span id="ghint">Noch keine Fotos</span></div>
+ <label class="btn sec up" for="gfiles">Fotos auswählen</label><input class="vh" type="file" id="gfiles" accept="image/*" multiple>
+ ${fld('Text im GIF (optional)','gtext','','text','maxlength="40" placeholder="z. B. Endlich Wochenende!"')}
+ <label>Text-Position</label><div class="pk chips"><label><input type="radio" name="gpos" value="bottom" checked>Unten</label><label><input type="radio" name="gpos" value="top">Oben</label></div>
+ <label>Tempo</label><div class="pk chips"><label><input type="radio" name="gsp" value="900">Langsam</label><label><input type="radio" name="gsp" value="500" checked>Normal</label><label><input type="radio" name="gsp" value="220">Schnell</label></div>
+ <label class="ck"><input type="checkbox" id="gboom">Hin und her (Boomerang)</label>
+ <div class="acts"><button class="btn ghost" type="button" data-x="c">Abbrechen</button><button class="btn" type="button" data-x="s" disabled>GIF senden</button></div>`,s=>{
+  const cv=s.querySelector('#gcv'),ctx=cv.getContext('2d'),go=s.querySelector('[data-x=s]');
+  const opts=()=>({text:s.querySelector('[name=gtext]').value.trim(),pos:s.querySelector('[name=gpos]:checked').value,sp:+s.querySelector('[name=gsp]:checked').value,boom:s.querySelector('#gboom').checked});
+  const seq=()=>{const o=opts();return o.boom&&ims.length>2?ims.concat(ims.slice(1,-1).reverse()):ims};
+  const play=()=>{clearInterval(timer);if(!ims.length)return;let i=0;const step=()=>{const q=seq(),o=opts();drawFrame(ctx,q[i%q.length],320,o.text,o.pos);i++};step();timer=setInterval(step,opts().sp)};
+  s.querySelectorAll('input').forEach(i=>i.addEventListener('input',play));
+  s.querySelector('#gfiles').onchange=async e=>{const fs=[...e.target.files].slice(0,10);if(!fs.length)return;s.querySelector('#ghint').textContent='Lädt …';try{ims=await Promise.all(fs.map(loadImg))}catch(_){toast('Ein Foto konnte nicht gelesen werden.')}
+   s.querySelector('#ghint').textContent=ims.length?`${ims.length} Foto(s)`:'Noch keine Fotos';go.disabled=ims.length<2;if(ims.length===1)toast('Bitte mindestens 2 Fotos wählen.');play()};
+  const stop=()=>{clearInterval(timer)};s.querySelector('[data-x=c]').onclick=()=>{stop();close()};
+  go.onclick=async()=>{go.disabled=true;go.textContent='GIF wird erstellt …';try{const{GIFEncoder,quantize,applyPalette}=await loadGifLib();const o=opts(),q=seq();
+    const make=Z=>{const enc=GIFEncoder(),c=document.createElement('canvas');c.width=c.height=Z;const x=c.getContext('2d',{willReadFrequently:true});
+     q.forEach(im=>{drawFrame(x,im,Z,o.text,o.pos);const {data}=x.getImageData(0,0,Z,Z);const pal=quantize(data,256);enc.writeFrame(applyPalette(data,pal),Z,Z,{palette:pal,delay:o.sp,repeat:0})});enc.finish();return new Blob([enc.bytes()],{type:'image/gif'})};
+    let blob=make(320);if(!assets&&blob.size>135000)blob=make(200);if(!assets&&blob.size>135000)blob=make(140);
+    const g=await storeGif(blob);if(!g){go.disabled=false;go.textContent='GIF senden';return}
+    const ok=await run(db.collection('chat').doc().set({by:active,text:'',at:Date.now(),thumb:'',hasImg:false,...(g.gifId?{gifId:g.gifId}:{gif:g.data})}));
+    if(ok){stop();close();chatJump=true;toast('GIF gesendet')}else{go.disabled=false;go.textContent='GIF senden'}}
+   catch(e){toast('GIF konnte nicht erstellt werden. Bitte Internetverbindung prüfen.');go.disabled=false;go.textContent='GIF senden'}}})}
+/* ---------- Chat ---------- */
+const EMOJI='😀 😂 🤣 😊 🥰 😍 😘 😎 🤩 🥳 😅 😉 😜 🤪 🤔 🙄 😴 🥱 😭 😢 😡 🤯 😱 🥺 🙏 👍 👎 👏 🙌 💪 👋 ✌️ 🤞 👌 ❤️ 🧡 💛 💚 💙 💜 💯 🔥 ⭐ ✨ 🎉 🎁 🎂 🍕 🍔 🍟 🍦 🍫 ☕ ⚽ 🏀 🎮 📚 ✏️ 🏠 🚗 ✈️ 🌞 🌧️ ❄️ 🐶 🐱 🦄 🌈 ✅ ❌ ⏰ 📸 🛒 🧹'.split(' ');
+let chatJump=true,chatImgs=[],chatStart=Date.now(),chatSeenIds=new Set();
+const seenKey=()=>'fam.seen.'+active;
+function lastSeen(){try{return +localStorage.getItem(seenKey())||0}catch(e){return 0}}
+function markSeen(){const last=CHAT.length?CHAT[CHAT.length-1].at:0;try{if(last>lastSeen())localStorage.setItem(seenKey(),String(last))}catch(e){}}
+function unread(){if(!me())return 0;const ls=lastSeen();return CHAT.filter(x=>x.at>ls&&x.by!==active).length}
+const isEmo=t=>t&&[...t].length<=8&&/^[\p{Extended_Pictographic}\p{Emoji_Component}‍️\s]+$/u.test(t)&&!/^[\d#*\s]+$/.test(t);
+function dayLabel(ts){const d=ymd(new Date(ts));return d===today()?'Heute':d===addD(today(),-1)?'Gestern':fD(d,{weekday:'long',day:'numeric',month:'long'})}
+function vChat(){if(!chatReady)return'<div class="card empty" style="margin-top:20px">Chat wird geladen …</div>';
+ if(!CHAT.length)return`<div class="card chatempty" style="margin-top:20px"><h3>Euer Familien-Chat</h3><p class="mut">Schreibt euch Nachrichten, schickt Smileys und Fotos.<br>Tipp: Mit der Mikrofon-Taste der iPhone-Tastatur kannst du sprechen statt tippen.</p></div>`;
+ let h='<div class="msgs">',lastDay='',lastBy='';
+ CHAT.forEach(x=>{const dl=dayLabel(x.at);if(dl!==lastDay){h+=`<div class="dayl">${esc(dl)}</div>`;lastDay=dl;lastBy=''}
+  const mine=x.by===active,au=mem(x.by)||(x.tgName?{name:x.tgName+' (Telegram)',theme:'kobalt'}:null),first=x.by!==lastBy;lastBy=x.by;const big=!x.thumb&&!x.gifId&&!x.gif&&!x.audio&&isEmo(x.text);
+  const tm=new Date(x.at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  if(x.audio&&ASSETRE.test(x.audio)){h+=`<div class="msg${mine?' me':''}">${mine?'':first?av(au):'<span class="sp"></span>'}<div class="bub aud" style="--mc:${themeOf(au).a}">${!mine&&first?`<span class="who">${esc(au?.name||'Gelöscht')}</span>`:''}<audio controls preload="none" data-media="${esc(x.audio)}" src="${esc(window.mediaSrc?mediaSrc(x.audio):'')}"></audio><time>${x.dur?Math.floor(x.dur/60)+':'+pad(x.dur%60)+' · ':''}${tm} <button type="button" class="more" data-act="msg" data-id="${esc(x.id)}" aria-label="Optionen">⋯</button></time></div></div>`;return}
+  h+=`<div class="msg${mine?' me':''}">${mine?'':first?av(au):'<span class="sp"></span>'}<button class="bub${big?' big':''}" data-act="msg" data-id="${esc(x.id)}" style="--mc:${themeOf(au).a}">${!mine&&first?`<span class="who">${esc(au?.name||'Gelöscht')}</span>`:''}${x.gifId&&ASSETRE.test(x.gifId)?`<img class="gif" data-media="${esc(x.gifId)}" src="${esc(window.mediaSrc?mediaSrc(x.gifId):"/_blob/"+x.gifId)}" alt="GIF">`:x.gif&&GIFRE.test(x.gif)?`<img class="gif" src="${x.gif}" alt="GIF">`:''}${x.thumb&&IMGRE.test(x.thumb)?`<img src="${x.thumb}" alt="Foto" data-act="img-view" data-p="chatimg/${esc(x.id)}">`:''}${x.text?esc(x.text):''}<time>${tm}</time></button></div>`});
+ return h+'</div>'}
+function msgSheet(id){const x=CHAT.find(c=>c.id===id);if(!x)return;const can=canAct()&&(x.by===active||isAdmin());
+ openSheet(`<h2>Nachricht</h2><div class="card"><div class="mut">${esc(nm(x.by))} · ${esc(new Date(x.at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}</div>${x.text?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(x.text)}</p>`:''}</div><div class="acts">${x.text?'<button class="btn sec" type="button" data-x="cp">Text kopieren</button>':''}${can?'<button class="btn co" type="button" data-x="del">Für alle löschen</button>':''}<button class="btn ghost" data-act="x">Schließen</button></div>`,s=>{
+  const cp=s.querySelector('[data-x=cp]');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(x.text);toast('Kopiert')}catch(e){toast('Kopieren nicht möglich')}};
+  const d=s.querySelector('[data-x=del]');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Wirklich löschen?';return}if(x.hasImg)await del('chatimg',x.id);if(x.gifId&&assets){try{await assets.delete(x.gifId)}catch(e){}}if(x.audio&&assets){try{await assets.delete(x.audio)}catch(e){}}await del('chat',x.id);close()}})}
+function setupComposer(){const t=$('#cTxt'),send=$('#cSend'),emo=$('#emo'),pv=$('#cprev');
+ const upd=()=>{t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px';send.disabled=!t.value.trim()&&!chatImgs.length};
+ t.addEventListener('input',upd);
+ t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();send.click()}});
+ emo.innerHTML=EMOJI.map(e=>`<button type="button">${e}</button>`).join('');
+ emo.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=t.selectionStart??t.value.length;t.value=t.value.slice(0,p)+b.textContent+t.value.slice(t.selectionEnd??p);t.selectionStart=t.selectionEnd=p+b.textContent.length;upd()});
+ $('#cEmo').onclick=()=>{emo.hidden=!emo.hidden};
+ const showPv=()=>{pv.hidden=!chatImgs.length;pv.innerHTML=chatImgs.length?`${chatImgs.slice(0,4).map(i=>`<img src="${i.t}" alt="">`).join('')}<span class="grow mut">${chatImgs.length} ${chatImgs.some(i=>i.gif)?'Datei(en)':'Foto(s)'} bereit</span><button type="button" class="btn ghost sm" id="cpx">Entfernen</button>`:'';const x=$('#cpx');if(x)x.onclick=()=>{chatImgs=[];showPv();upd()}};
+ window.__chatPv=()=>{showPv();upd()};
+ $('#cImg').onchange=async e=>{const files=[...e.target.files].slice(0,10);e.target.value='';if(!files.length)return;pv.hidden=false;pv.textContent='Wird vorbereitet …';
+  for(const f of files){try{if(f.type==='image/gif'){const g=await gifItem(f);if(g)chatImgs.push(g)}else{const[full,t2]=await Promise.all([imgData(f,1100,185000),imgData(f,480,40000)]);chatImgs.push({full,t:t2})}}catch(_){toast('Ein Bild konnte nicht gelesen werden.')}}showPv();upd()};
+ $('#cGif').onclick=()=>gifMaker();
+ send.onclick=async()=>{const txt=t.value.trim();if((!txt&&!chatImgs.length)||!canAct())return;send.disabled=true;const items=chatImgs.length?chatImgs.slice():[null];
+  for(let i=0;i<items.length;i++){const img=items[i],ref=db.collection('chat').doc(),msg={by:active,text:i===items.length-1?txt.slice(0,4000):'',at:Date.now()+i,thumb:'',hasImg:false};
+   if(img&&img.gif){if(img.gifId)msg.gifId=img.gifId;else msg.gif=img.data}
+   else if(img){if(!await put('chatimg',ref.id,{img:img.full})){send.disabled=false;return}msg.thumb=img.t;msg.hasImg=true}
+   if(!await run(ref.set(msg))){send.disabled=false;return}}
+  t.value='';chatImgs=[];showPv();emo.hidden=true;chatJump=true;upd()}}
+let rec=null;
+function setupVoice(){const mic=$('#cMic'),pv=$('#cprev');if(!mic||!window.FAMILIE_OWN||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return;mic.hidden=false;let chunks=[],t0=0,tick=null,stream=null;
+ const ui=()=>{mic.classList.toggle('rec',!!rec);if(rec){pv.hidden=false;pv.innerHTML=`<span class="recdot"></span><b id="rtime">0:00</b><span class="grow mut">Aufnahme läuft …</span><button type="button" class="btn ghost sm" id="rx">Verwerfen</button><button type="button" class="btn sm" id="rs">Senden</button>`;$('#rx').onclick=()=>stop(false);$('#rs').onclick=()=>stop(true)}else if(!chatImgs.length){pv.hidden=true;pv.innerHTML=''}};
+ const stop=send=>{if(!rec)return;rec._send=send;clearInterval(tick);rec.stop()};
+ mic.onclick=async()=>{if(rec){stop(true);return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Mikrofon nicht erlaubt. Bitte in den Einstellungen erlauben.');return}
+  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{const r=rec;stream.getTracks().forEach(t=>t.stop());rec=null;ui();if(!r._send||!chunks.length)return;const dur=Math.max(1,Math.round((Date.now()-t0)/1000));const type=(r.mimeType||mime||'audio/mp4').split(';')[0];
+   try{toast('Sprachnachricht wird gesendet …');const up=await assets.upload(new Blob(chunks,{type}),{type});await run(db.collection('chat').doc().set({by:active,text:'',at:Date.now(),thumb:'',hasImg:false,audio:up.id,dur}));chatJump=true}catch(e){toast('Senden fehlgeschlagen.')}};
+  rec.start(250);t0=Date.now();ui();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),el=$('#rtime');if(el)el.textContent=Math.floor(s/60)+':'+pad(s%60);if(s>=300)stop(true)},500)}}
+function subChat(){db.collection('chat').orderBy('at','desc').limit(250).onSnapshot(s=>{const list=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>typeof x.at==='number').reverse();
+  if(chatReady){const fresh=list.filter(x=>!chatSeenIds.has(x.id)&&x.by!==active&&x.at>chatStart);if(fresh.length&&tab!=='chat'&&me()){const x=fresh[fresh.length-1];toast(`${x.tgName||nm(x.by)}: ${x.text?x.text.slice(0,60):x.audio?'🎤 Sprachnachricht':(x.gifId||x.gif)?'GIF':'📷 Foto'}`);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}}
+  list.forEach(x=>chatSeenIds.add(x.id));CHAT=list;chatReady=true;if(ready)render()},()=>{chatReady=true;if(ready)render()})}
+/* ---------- iPhone-Export (ICS in ZIP) ---------- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc(b){let c=0xFFFFFFFF;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(name,text){const te=new TextEncoder(),n=te.encode(name),d=te.encode(text),c=crc(d),dt=((new Date().getFullYear()-1980)<<9)|(1<<5)|1;
+ const L=new DataView(new ArrayBuffer(30));L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(6,0x800,true);L.setUint16(12,dt,true);L.setUint32(14,c,true);L.setUint32(18,d.length,true);L.setUint32(22,d.length,true);L.setUint16(26,n.length,true);
+ const C=new DataView(new ArrayBuffer(46));C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);C.setUint16(6,20,true);C.setUint16(8,0x800,true);C.setUint16(14,dt,true);C.setUint32(16,c,true);C.setUint32(20,d.length,true);C.setUint32(24,d.length,true);C.setUint16(28,n.length,true);
+ const E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,1,true);E.setUint16(10,1,true);E.setUint32(12,46+n.length,true);E.setUint32(16,30+n.length+d.length,true);
+ return new Blob([L,n,d,C,n,E])}
+const ie=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const cd=s=>s.replace(/-/g,'');
+function vev(o,stamp){const L=['BEGIN:VEVENT','UID:'+o.uid+'@familien-app','DTSTAMP:'+stamp,'SUMMARY:'+ie(o.title)];
+ if(o.time){const[h,mi]=o.time.split(':').map(Number),e=parse(o.date);e.setHours(h,mi+(o.dur||60));L.push('DTSTART:'+cd(o.date)+'T'+o.time.replace(':','')+'00','DTEND:'+cd(ymd(e))+'T'+pad(e.getHours())+pad(e.getMinutes())+'00')}
+ else L.push('DTSTART;VALUE=DATE:'+cd(o.date),'DTEND;VALUE=DATE:'+cd(addD(o.date,1)));
+ if(o.rrule)L.push('RRULE:'+o.rrule);if(o.desc)L.push('DESCRIPTION:'+ie(o.desc));
+ (o.alarms||[]).forEach(a=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(o.title),'TRIGGER:'+a,'END:VALARM'));return L.concat('END:VEVENT')}
+function buildIcs(who,wantEv,wantTasks){const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Familien-App//DE','CALSCALE:GREGORIAN','X-WR-CALNAME:'+ie(cfg.name||'Familie')];let n=0;
+ if(wantEv)allEvents().filter(e=>!who||!e.memberId||e.memberId===who||e.type==='geburtstag').forEach(e=>{n++;const al=e.type==='geburtstag'?['-PT15H','PT9H']:e.type==='klassenarbeit'?(e.time?['-P2D','-P1D']:['-PT39H','-PT15H']):(e.time?['-PT1H']:['-PT15H']);
+  L=L.concat(vev({uid:e.id,title:(e.type==='klassenarbeit'?'Klassenarbeit: ':'')+e.title+(e.memberId&&e.type!=='geburtstag'?' ('+nm(e.memberId)+')':''),date:e.date,time:e.time,rrule:e.yearly?'FREQ=YEARLY':'',alarms:al,desc:e.note},stamp))});
+ if(wantTasks)S.tasks.filter(t=>t.active!==false&&(!who||t.assignee==='all'||t.assignee===who)).forEach(t=>{const by=['SU','MO','TU','WE','TH','FR','SA'];let date=today(),rr='';
+  if(t.repeat==='daily')rr='FREQ=DAILY';else if(t.repeat==='weekly'){if(!(t.weekdays||[]).length)return;rr='FREQ=WEEKLY;BYDAY='+t.weekdays.map(w=>by[w]).join(',');while(!t.weekdays.includes(parse(date).getDay()))date=addD(date,1)}else{if(doneRec(t,today()))return;date=t.due&&t.due>today()?t.due:today()}
+  if(t.repeat==='once'&&t.every==='day')rr='FREQ=DAILY;COUNT=7';const sl=t.time?slots(t):['17:00'];
+  sl.forEach((tm,i)=>{n++;L=L.concat(vev({uid:'t-'+t.id+'-'+i,title:(i?'Erinnerung: ':'Aufgabe: ')+t.title+' ('+nm(t.assignee)+', '+(+t.points||0)+' Pkt)',date,time:tm,dur:5,rrule:rr,alarms:['PT0M']},stamp))})});
+ L.push('END:VCALENDAR');return{text:L.join('\r\n'),n}}
+function icsDialog(){openSheet(`<h2>Aufs iPhone</h2><label for="f-who">Für wen?</label><select id="f-who">${opt('','Ganze Familie','')}${S.members.map(m=>opt(m.id,m.name,'')).join('')}</select><label class="ck"><input type="checkbox" id="f-ev" checked>Termine, Geburtstage, Klassenarbeiten</label><label class="ck"><input type="checkbox" id="f-tk" checked>Aufgaben als tägliche/wöchentliche Erinnerung</label>
+ <p class="note">Wecker: Geburtstag am Vortag und am Tag um 9 Uhr · Klassenarbeit 2 Tage und 1 Tag vorher · Termin 1 Stunde vorher · Aufgabe zur eingestellten Uhrzeit (sonst 17 Uhr), bei Wiederholung alle 30 Min / Stunden bis zur „Spätestens“-Zeit.</p><p class="note"><b>Gut zu wissen:</b> Das iPhone kennt den Erledigt-Status nicht – die Wecker aus dieser Datei klingeln zu den festen Zeiten. In der App hören die Erinnerungen automatisch auf, sobald abgehakt ist.</p>
+ <p class="note">Auf dem iPhone: Datei „In Dateien sichern“ → in der Dateien-App die ZIP antippen → die .ics-Datei antippen → „Alle hinzufügen“. Am besten in einen eigenen Kalender „Familie“, dann kannst du ihn vor einem neuen Import einfach löschen.</p>
+ <div class="acts"><button class="btn ghost" type="button" data-x="c">Abbrechen</button><button class="btn" type="button" data-x="go">Datei erstellen</button></div>`,s=>{s.querySelector('[data-x=c]').onclick=close;
+ s.querySelector('[data-x=go]').onclick=async()=>{const who=s.querySelector('#f-who').value,r=buildIcs(who,s.querySelector('#f-ev').checked,s.querySelector('#f-tk').checked);if(!r.n){toast('Nichts zum Exportieren.');return}
+  try{await dl.save(window.FAMILIE_OWN?{filename:'familien-kalender.ics',data:new Blob([r.text],{type:'text/calendar'})}:{filename:'familien-kalender.zip',data:zip('familien-kalender.ics',r.text)});close();toast(r.n+' Einträge gespeichert')}catch(e){toast(e?.code==='declined'?'Abgebrochen':e?.code==='host_unavailable'?'Bitte im Browser öffnen, um die Datei zu sichern.':'Datei konnte nicht gesichert werden.')}}})}
+
+/* ---------- Klicks ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,m=me();
+ if(a==='tab'){tab=b.dataset.t;location.hash=tab;render();scrollTo(0,0)}
+ else if(a==='prof')profileForm(id);
+ else if(a==='switch')openSheet(`${m?`<button class="btn co" style="width:100%;margin-bottom:14px" data-act="prof" data-id="${esc(m.id)}">Mein Profil: Farbe & Bild</button>`:''}<h2>Profil wechseln</h2><div class="who">${S.members.map(x=>`<button data-act="pick" data-id="${esc(x.id)}">${av(x)}${esc(x.name)}<span class="mut">${esc(ROLES[x.role])}</span></button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="x">Abbrechen</button></div>`)
+ else if(a==='x')close();
+ else if(a==='msg'){if(e.target.closest('img'))return;msgSheet(id)}
+ else if(a==='hist-del'){if(!isAdmin())return;if(b.dataset.sure)del('exphist',id);else{b.dataset.sure=1;b.textContent='Sicher?'}}
+ else if(a==='help')helpSheet();
+ else if(a==='ics-sub'){const u=window.familieIcsUrl?await familieIcsUrl(b.dataset.w):'';if(!u){toast('Kalender-Abo ist noch nicht eingerichtet.');return}location.href=u}
+ else if(a==='push-on'){try{await familiePush.enable(active);toast('Benachrichtigungen sind an ✓');close()}catch(e){toast(e.message||'Hat nicht geklappt.')}}
+ else if(a==='push-off'){await familiePush.disable();toast('Benachrichtigungen aus');close()}
+ else if(a==='tg-link')tgLink();
+ else if(a==='tg-off'){await run(db.collection('members').doc(active).update({tgChatId:null,tgUserId:null}));toast('Telegram getrennt');close()}
+ else if(a==='logout')familieLogout();
+ else if(a==='k-edit'){if(isParent())contactForm(id)}
+ else if(a==='k-copy'){try{await navigator.clipboard.writeText(b.dataset.n);toast('Nummer kopiert: '+b.dataset.n)}catch(e){toast(b.dataset.n)}}
+ else if(a==='pick'){close();pick(id)}
+ else if(a==='tick'){const t=S.tasks.find(x=>x.id===id);if(!t||doneRec(t,today()))return;tickTask(t)}
+ else if(a==='img-view')viewImg(b.dataset.p);
+ else if(a==='undo')del('done',id);
+ else if(a==='ok-done'){if(isParent())run(db.collection('done').doc(id).update({status:'ok',by:m.id}))}
+ else if(a==='part-done'||a==='no-done'){if(isParent())reviewForm(id,a==='part-done')}
+ else if(a==='p-req')reqPlayForm();
+ else if(a==='p-ok'){if(isParent())approvePlay(id)}
+ else if(a==='p-no'){if(isParent())denyPlay(id)}
+ else if(a==='p-cancel')run(db.collection('play').doc(id).update({status:'cancelled'}));
+ else if(a==='p-adj'){if(isParent())adjPlay(id,+b.dataset.d)}
+ else if(a==='p-pause'){if(isParent())pausePlay(id)}
+ else if(a==='p-stop'){if(!isParent())return;if(b.dataset.sure)stopPlay(id);else{b.dataset.sure=1;b.textContent='Wirklich?'}}
+ else if(a==='p-ping'){if(isParent())pingForm(id)}
+ else if(a==='tadd'||a==='tuse'){if(isParent())timeForm(id,a==='tadd')}
+ else if(a==='pen'){if(isParent())penForm(b.dataset.t)}
+ else if(a==='pen-del'){if(!isAdmin())return;if(b.dataset.sure)del('done',id);else{b.dataset.sure=1;b.textContent='Sicher?'}}
+ else if(a==='ok-red'||a==='no-red')run(db.collection('redeem').doc(id).update({status:a==='ok-red'?'ok':'no',by:m.id}));
+ else if(a==='redeem'){const r=S.rewards.find(x=>x.id===id);if(!r||balance(m.id)<r.cost)return;if(await put('redeem',null,{rewardId:r.id,title:r.title,cost:+r.cost,kind:r.kind,value:+r.value||0,memberId:m.id,status:isParent()?'ok':'pending',day:today(),at:Date.now()}))toast(isParent()?'Eingelöst':'Anfrage an die Eltern geschickt')}
+ else if(a==='lb'){lb=b.dataset.r;render()}
+ else if(a==='cal-prev'||a==='cal-next'){calM=new Date(calM.getFullYear(),calM.getMonth()+(a==='cal-next'?1:-1),1);render()}
+ else if(a==='cal-today'){calM=new Date();calSel=today();render()}
+ else if(a==='cal-day'){calSel=b.dataset.d;render()}
+ else if(a==='ev-new')eventForm();else if(a==='ev-edit')eventForm(id);
+ else if(a==='ics')icsDialog();
+ else if(a==='exp-new')expenseForm();else if(a==='exp-edit')expenseForm(id);
+ else if(a==='pay')payForm(b.dataset.f,b.dataset.t,+b.dataset.a);
+ else if(a==='recv')recvForm(b.dataset.f,b.dataset.t,+b.dataset.a);
+ else if(a==='nudge')nudge(b.dataset.f,b.dataset.t,+b.dataset.a);
+ else if(a==='nud-ok')run(db.collection('nudges').doc(id).update({seen:true}));
+ else if(a==='conf-ok'||a==='conf-no')confirmForm(id,a==='conf-ok');
+ else if(a==='exp-del'){if(!isParent())return;if(b.dataset.sure){const x=S.expenses.find(e=>e.id===id);if(x&&await del('expenses',id))logExp('ausgleich gelöscht',x,nm(x.payer)+' an '+nm(Object.keys(x.shares||{})[0]))}else{b.dataset.sure=1;b.textContent='Sicher?'}}
+ else if(a==='m-edit')memberForm(id);else if(a==='t-edit')taskForm(id);else if(a==='r-edit')rewardForm(id);
+ else if(a==='bonus')form('Bonus oder Abzug',`<label for="f-who">Für wen?</label><select id="f-who" name="who">${S.members.filter(x=>x.role!=='guest').map(x=>opt(x.id,x.name,'')).join('')}</select>${fld('Punkte (minus = Abzug)','pts','10','number','required')}${fld('Grund','why','','text','required placeholder="z. B. Oma beim Einkaufen geholfen"')}`,f=>put('done',null,{taskId:'bonus',title:String(f.get('why')).trim(),memberId:f.get('who'),period:'b'+Date.now(),day:today(),points:+f.get('pts')||0,status:'ok',at:Date.now()}));
+ else if(a==='cfg')form('Familienname',fld('Name','name',cfg.name||''),f=>run(db.doc('config/main').set({...cfg,name:String(f.get('name')).trim()})));
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==tab){tab=h;render()}});
+
+/* ---------- Start ---------- */
+(async()=>{const c=window.claude;if(!c){db=null;render();return}
+ [db,dl,assets]=await Promise.all([c.use('db'),c.use('downloads'),c.use('assets')]);if(!db){render();return}
+ const timer=setTimeout(()=>{if(!ready){$('#app').innerHTML='<div class="card empty" style="margin-top:30px">Die Daten lassen sich gerade nicht laden. Bitte prüfe die Internetverbindung.</div>'}},10000);
+ const mark=k=>{got.add(k);if(!ready&&got.size>=COLS.length+1){ready=true;clearTimeout(timer);setTimeout(checkRem,1500)}render()};
+ const fail=e=>{clearTimeout(timer);if(!ready){ready=true;readOnly=true}render()};
+ COLS.forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));mark(k)},fail));
+ subChat();setupComposer();setupVoice();
+ db.doc('config/main').onSnapshot(s=>{cfg=s.exists?s.data():{};mark('cfg')},fail);
+})();
+}
+</script>
+</body>
+</html>
