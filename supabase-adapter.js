@@ -24,17 +24,28 @@
         <label for="lg-mail">E-Mail</label><input id="lg-mail" type="email" autocomplete="username" required>
         <label for="lg-pw">Passwort</label><input id="lg-pw" type="password" autocomplete="current-password" required>
         <p id="lg-err" class="note" style="color:#e2453c"></p>
-        <div class="acts"><button class="btn co">Anmelden</button></div></form>`;
+        <div class="acts"><button class="btn co" id="lg-in">Anmelden</button><button type="button" class="btn" id="lg-new">Zugang einrichten</button></div>
+        <p class="mut" style="font-size:13px;margin:10px 0 0">Erstes Mal? E-Mail und ein selbst ausgedachtes Passwort (mind. 8 Zeichen) eintragen und „Zugang einrichten“ tippen.</p></form>`;
       document.getElementById('app').replaceChildren(el);
       el.querySelector('form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const b = el.querySelector('button');
+        const b = el.querySelector('#lg-in');
         b.disabled = true; b.textContent = 'Anmelden …';
         const { error } = await sb.auth.signInWithPassword({ email: el.querySelector('#lg-mail').value.trim(), password: el.querySelector('#lg-pw').value });
         b.disabled = false; b.textContent = 'Anmelden';
         if (error) { el.querySelector('#lg-err').textContent = 'Anmeldung fehlgeschlagen: E-Mail oder Passwort stimmt nicht.'; return; }
         el.remove(); document.getElementById('app').innerHTML = '<div class="card empty" style="margin-top:30px">Daten werden geladen …</div>';
         start();
+      });
+      el.querySelector('#lg-new').addEventListener('click', async () => {
+        const err = el.querySelector('#lg-err'), mail = el.querySelector('#lg-mail').value.trim(), pw = el.querySelector('#lg-pw').value;
+        if (!mail || pw.length < 8) { err.textContent = 'Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eintragen.'; return; }
+        const nb = el.querySelector('#lg-new'); nb.disabled = true;
+        const { data, error } = await sb.auth.signUp({ email: mail, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+        nb.disabled = false;
+        if (error) { err.textContent = /registered|exists/i.test(error.message) ? 'Diese E-Mail hat schon einen Zugang. Bitte einfach anmelden.' : 'Zugang konnte nicht eingerichtet werden: ' + error.message; return; }
+        if (data.session) { el.remove(); start(); return; }
+        err.style.color = '#1a9e5c'; err.textContent = 'Zugang angelegt ✅ Bestätige den Link in deiner E-Mail (oder gib kurz Bescheid) und melde dich dann an.';
       });
     }
     if (msg) el.querySelector('#lg-err').textContent = msg;
