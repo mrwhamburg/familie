@@ -360,7 +360,7 @@ export async function onTelegram(update: any) {
   if (text.startsWith("/start")) return void await reply("Hallo! 👋 Ich bin der Familien-Bot.\n\nUm mich mit deinem Profil zu verbinden: Öffne die Familien-App → oben rechts dein Profil → „Mein Profil“ → „Telegram verbinden“.\n\nFür eure Familiengruppe: Füge mich der Gruppe hinzu und schreibe dort /familie");
   if (text.startsWith("/familie") && chat.type !== "private") {
     await D.merge("config", "main", { tgGroup: chat.id });
-    return void await reply("✅ Diese Gruppe ist jetzt mit der Familien-App verbunden. Nachrichten aus dem App-Chat erscheinen hier – und was ihr hier schreibt, landet im App-Chat.");
+    return void await reply("✅ Diese Gruppe ist jetzt mit der Familien-App verbunden. Hier erscheint ab jetzt jede Änderung (Termine, Aufgaben, Einkauf, Geld …) und der App-Chat – und was ihr hier schreibt, landet im App-Chat.");
   }
   if (text.startsWith("/")) return;
   const cfg = await D.get("config", "main");

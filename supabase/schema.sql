@@ -138,3 +138,21 @@ grant select, insert, update, delete on public.family_members_login to service_r
 grant execute on function public.doc_merge(text, text, jsonb) to authenticated, service_role;
 grant execute on function public.is_family() to authenticated;
 revoke all on public.docs from anon;
+
+-- Benachrichtigungen für alle Änderungen (auch Termine, Aufgaben, Einkauf, Löschen)
+create or replace function public.docs_notify() returns trigger language plpgsql security definer set search_path to 'public' as $$
+declare rec public.docs;
+begin
+  rec := coalesce(new, old);
+  if rec.col in ('chat','play','done','redeem','nudges','expenses','events','tasks','shop','contacts') then
+    perform net.http_post(
+      url     := '{{PROJECT_URL}}/functions/v1/notify?route=event',
+      headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.app_secrets where name='CRON_SECRET')),
+      body    := jsonb_build_object('type', tg_op, 'col', rec.col, 'id', rec.id,
+                   'record', (case when tg_op='DELETE' then old.data else new.data end) - 'thumb' - 'gif' - 'thumbs',
+                   'old', case when tg_op='UPDATE' then old.data - 'thumb' - 'gif' - 'thumbs' else null end));
+  end if;
+  return rec;
+end $$;
+drop trigger if exists docs_notify on public.docs;
+create trigger docs_notify after insert or update or delete on public.docs for each row execute function public.docs_notify();
