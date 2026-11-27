@@ -108,6 +108,7 @@ async function ctx(): Promise<Ctx> {
 const nm = (c: Ctx, id: string) => c.members.find((m) => m.id === id)?.name || "Jemand";
 const parents = (c: Ctx) => c.members.filter((m) => m.role === "admin" || m.role === "parent").map((m) => m.id);
 const kids = (c: Ctx) => c.members.filter((m) => m.role === "kid").map((m) => m.id);
+const inHousehold = (c: Ctx, id: string, list?: string) => { if (!list) return true; const m = c.members.find((x) => x.id === id); return !m?.households?.length || m.households.includes(list); };
 const everyone = (c: Ctx) => c.members.filter((m) => m.role !== "guest").map((m) => m.id);
 
 export async function notify(c: Ctx, to: string[], title: string, body: string, opt: { tag?: string; url?: string; tg?: boolean } = {}) {
@@ -126,15 +127,135 @@ export async function notify(c: Ctx, to: string[], title: string, body: string, 
   return ids.length;
 }
 
+
+// ---------- Familien-Ticker: jede Änderung in die Telegram-Familiengruppe ----------
+const fDate = (d: string) => (d ? new Date(d + "T12:00:00Z").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" }) : "");
+const REP: Record<string, string> = { daily: "täglich", weekly: "wöchentlich", once: "einmalig" };
+const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+export function feedText(c: Ctx, ev: { type: string; col: string; record: any; old: any }): string | null {
+  const r = ev.record || {}, o = ev.old || {}, t = ev.type, ins = t === "INSERT", delt = t === "DELETE";
+  const who = (id: string) => (id === "all" ? "Alle" : nm(c, id));
+  const von = (id?: string) => (id ? ` – von ${nm(c, id)}` : "");
+  switch (ev.col) {
+    case "events": {
+      if (r.virtual) return null;
+      const typ = TYPES[r.type] || "Termin", ico = r.type === "geburtstag" ? "🎂" : r.type === "klassenarbeit" ? "📚" : "📅";
+      const line = `${r.title}\n${fDate(r.date)}${r.time ? " · " + r.time + " Uhr" : ""}${r.memberId ? " · " + nm(c, r.memberId) : ""}${r.note ? "\n📝 " + r.note : ""}`;
+      if (ins) return `${ico} Neuer ${typ}: ${line}${von(r.by)}`;
+      if (delt) return `🗑️ ${typ} gelöscht: ${r.title} (${fDate(r.date)})`;
+      const ch: string[] = [];
+      if (o.title !== r.title) ch.push(`Titel: „${o.title}“ → „${r.title}“`);
+      if (o.date !== r.date) ch.push(`Datum: ${fDate(o.date)} → ${fDate(r.date)}`);
+      if ((o.time || "") !== (r.time || "")) ch.push(`Uhrzeit: ${o.time || "–"} → ${r.time || "–"}`);
+      if ((o.memberId || "") !== (r.memberId || "")) ch.push(`Für: ${o.memberId ? nm(c, o.memberId) : "Alle"} → ${r.memberId ? nm(c, r.memberId) : "Alle"}`);
+      if ((o.note || "") !== (r.note || "")) ch.push(`Notiz: ${r.note || "entfernt"}`);
+      if ((o.thumbs || []).length !== (r.thumbs || []).length) ch.push("Fotos geändert");
+      return ch.length ? `✏️ ${typ} geändert: ${r.title}\n${ch.join("\n")}${von(r.editedBy)}` : null;
+    }
+    case "tasks": {
+      const when = r.repeat === "weekly" ? "jeden " + (r.weekdays || []).map((w: number) => WD[w]).join(", ") : r.repeat === "daily" ? "täglich" : r.due ? "bis " + fDate(r.due) : "einmalig";
+      if (ins) return `📝 Neue Aufgabe für ${who(r.assignee)}: ${r.title} (${Number(r.points) || 0} Punkte, ${when}${r.time ? ", " + r.time + " Uhr" : ""})${von(r.editedBy)}`;
+      if (delt) return `🗑️ Aufgabe gelöscht: ${r.title}`;
+      const ch: string[] = [];
+      if (o.title !== r.title) ch.push(`Titel: „${o.title}“ → „${r.title}“`);
+      if (o.assignee !== r.assignee) ch.push(`Für: ${who(o.assignee)} → ${who(r.assignee)}`);
+      if (Number(o.points) !== Number(r.points)) ch.push(`Punkte: ${o.points} → ${r.points}`);
+      if (o.repeat !== r.repeat || o.due !== r.due || JSON.stringify(o.weekdays) !== JSON.stringify(r.weekdays)) ch.push(`Wann: ${when}`);
+      if ((o.time || "") !== (r.time || "")) ch.push(`Uhrzeit: ${o.time || "–"} → ${r.time || "–"}`);
+      if (o.active !== r.active) ch.push(r.active === false ? "pausiert" : "wieder aktiv");
+      return ch.length ? `✏️ Aufgabe geändert: ${r.title}\n${ch.join("\n")}${von(r.editedBy)}` : null;
+    }
+    case "done": {
+      if (delt) return null;
+      if (ins && r.kind === "penalty") return `⚠️ Strafe für ${nm(c, r.memberId)}: ${r.title} (${r.unit === "min" ? "−" + r.minutes + " Min Spielzeit" : r.points + " Punkte"})${r.note ? " – " + r.note : ""}`;
+      if (ins && r.status === "pending") return `✅ ${nm(c, r.memberId)} hat „${r.title}“ erledigt${r.hasPhoto ? " 📷" : ""} – wartet auf Bestätigung`;
+      if (ins && r.status === "ok") return `✅ ${nm(c, r.memberId)}: „${r.title}“ erledigt (+${r.points} Punkte)`;
+      if (!ins && o.status === "pending" && r.status === "ok") return `🎉 Bestätigt: ${nm(c, r.memberId)} bekommt +${r.points} Punkte für „${r.title}“${r.partial ? " (teilweise)" : ""}`;
+      if (!ins && o.status === "pending" && r.status === "no") return `❌ Nicht anerkannt: „${r.title}“ von ${nm(c, r.memberId)}${r.note ? " – " + r.note : ""}`;
+      return null;
+    }
+    case "play": {
+      if (delt) return null;
+      const k = nm(c, r.kid);
+      if (ins && r.status === "requested") return `🎮 ${k} fragt nach ${r.minutes} Min Spielzeit${r.what ? " (" + r.what + ")" : ""}`;
+      if (!ins && o.status !== "approved" && r.status === "approved") return `🎮 Spielzeit für ${k} erlaubt: ${r.minutes} Min, bis ${hhmm(r.endAt)} Uhr`;
+      if (!ins && o.status === "requested" && r.status === "denied") return `🎮 Spielzeit für ${k} abgelehnt${r.reason ? ": " + r.reason : ""}`;
+      if (!ins && o.status === "approved" && r.status === "approved" && o.endAt !== r.endAt) return `⏱️ Spielzeit von ${k} geändert: jetzt bis ${hhmm(r.endAt)} Uhr`;
+      return null;
+    }
+    case "redeem": {
+      if (ins && r.status === "pending") return `🎁 ${nm(c, r.memberId)} möchte „${r.title}“ einlösen (${r.cost} Punkte)`;
+      if (!ins && !delt && o.status === "pending" && r.status === "ok") return `🎁 Belohnung freigegeben: „${r.title}“ für ${nm(c, r.memberId)}`;
+      return null;
+    }
+    case "expenses": {
+      if (r.kind === "settle") {
+        const to = Object.keys(r.shares || {})[0];
+        if (ins && r.status === "pending") return `💸 ${nm(c, r.payer)} meldet: ${eur(r.amount)} an ${nm(c, to)} bezahlt`;
+        if (!ins && !delt && o.status === "pending" && r.status === "ok") return `👍 ${nm(c, to)} bestätigt: ${eur(r.amount)} von ${nm(c, r.payer)} erhalten`;
+        return null;
+      }
+      if (ins) return `💶 Neue Ausgabe: ${r.title} · ${eur(r.amount)}\nbezahlt von ${nm(c, r.payer)}`;
+      if (delt) return `🗑️ Ausgabe gelöscht: ${r.title} · ${eur(r.amount)}`;
+      if (o.title !== r.title || Number(o.amount) !== Number(r.amount) || JSON.stringify(o.pcts) !== JSON.stringify(r.pcts)) return `✏️ Ausgabe geändert: ${r.title} · ${eur(r.amount)}${von(r.editedBy)}`;
+      return null;
+    }
+    case "shop": {
+      const hh = (c.config?.households || []).find((h: any) => h.id === r.list), hn = hh ? ` (${hh.emoji || "🏠"} ${hh.name})` : "";
+      if (ins || (!delt && o.open === false && r.open === true)) return `🛒 Einkaufsliste${hn}: ${r.emoji || ""} ${r.name}${r.spec ? " – " + r.spec : ""}${r.assignee ? " → besorgt " + nm(c, r.assignee) : ""}${von(r.by)}`;
+      if (!delt && r.open && (o.assignee || "") !== (r.assignee || "") && r.assignee) return `🛒 ${nm(c, r.assignee)} besorgt: ${r.name}${hn}`;
+      return null;
+    }
+    case "contacts": {
+      if (ins) return `📇 Neuer Kontakt: ${r.name}`;
+      return null;
+    }
+  }
+  return null;
+}
+
 // ---------- Ereignisse aus der Datenbank ----------
 export async function onEvent(ev: { type: string; col: string; id: string; record: any; old: any }) {
   const c = await ctx(); const r = ev.record || {}, o = ev.old || {}; const ins = ev.type === "INSERT";
+  if (c.config?.tgFeed !== false) {
+    const txt = feedText(c, ev);
+    if (txt) {
+      if (c.config?.tgGroup) await D.tg("sendMessage", { chat_id: c.config.tgGroup, text: txt });
+      else {
+        // Keine Familiengruppe: Ticker an alle, die Telegram verbunden haben (außer dem, der es geändert hat)
+        const actor = r.editedBy || r.by || "";
+        for (const m of c.members) if (m.tgChatId && m.id !== actor && m.role !== "guest" && !(ev.col === "shop" && !inHousehold(c, m.id, r.list))) await D.tg("sendMessage", { chat_id: m.tgChatId, text: txt });
+      }
+    }
+  }
+  if (ev.type === "DELETE") return;
   switch (ev.col) {
+    case "tasks": {
+      const assigned = ins || o.assignee !== r.assignee;
+      if (!assigned || r.active === false) return;
+      const to = (r.assignee === "all" ? (kids(c).length ? kids(c) : everyone(c)) : [r.assignee]).filter((id) => id !== r.editedBy);
+      await notify(c, to, "Neue Aufgabe 📝", `${r.title} (${Number(r.points) || 0} Punkte)${r.due ? " – bis " + fDate(r.due) : ""}${r.time ? " um " + r.time + " Uhr" : ""}`, { tag: "task-" + ev.id, tg: !c.config?.tgGroup ? false : true });
+      return;
+    }
+    case "events": {
+      if (!ins || !r.memberId || r.memberId === r.by) return;
+      await notify(c, [r.memberId], "Neuer Termin für dich 📅", `${r.title} · ${fDate(r.date)}${r.time ? " " + r.time + " Uhr" : ""}`, { tag: "ev-" + ev.id, tg: !!c.config?.tgGroup });
+      return;
+    }
+    case "shop": {
+      if (r.assignee && r.open && (ins || o.assignee !== r.assignee) && r.assignee !== r.by)
+        await notify(c, [r.assignee], "Bitte besorgen 🛒", `${r.emoji || ""} ${r.name}${r.spec ? " – " + r.spec : ""}`, { tag: "shop", tg: !!c.config?.tgGroup });
+      else if (ins || (o.open === false && r.open)) {
+        const to = everyone(c).filter((id) => id !== r.by && inHousehold(c, id, r.list));
+        await notify(c, to, "Einkaufsliste 🛒", `${nm(c, r.by)}: ${r.emoji || ""} ${r.name}${r.spec ? " – " + r.spec : ""}`, { tag: "shop", tg: false });
+      }
+      return;
+    }
     case "chat": {
       if (!ins) return;
       const who = r.by === "tg" ? (r.tgName || "Telegram") : nm(c, r.by);
       const what = r.text || (r.audio ? "🎤 Sprachnachricht" : r.gifId || r.gif ? "GIF" : r.hasImg ? "📷 Foto" : "");
-      await notify(c, everyone(c).filter((id) => id !== r.by), `${who} · Familien-Chat`, what, { tag: "chat", url: "./#chat", tg: false });
+      await notify(c, everyone(c).filter((id) => id !== r.by), `${who} · Familien-Chat`, what, { tag: "chat", url: "./#chat", tg: !c.config?.tgGroup && r.src !== "tg" });
       if (r.src !== "tg" && c.config?.tgGroup) await D.tg("sendMessage", { chat_id: c.config.tgGroup, text: `${who}: ${what}` });
       return;
     }
